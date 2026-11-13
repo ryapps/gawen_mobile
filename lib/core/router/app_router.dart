@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:frontend/modules/invitation/presentation/pages/accept_invitation_page.dart';
 import 'package:frontend/modules/invitation/presentation/pages/join_organization_page.dart';
 import 'package:frontend/modules/invitation/presentation/pages/join_request_page.dart';
@@ -26,6 +27,9 @@ import '../../modules/employee/presentation/pages/edit_employee_page.dart';
 import '../../modules/more/presentation/pages/more_page.dart';
 import '../../modules/home/presentation/pages/permission_page.dart';
 import '../../modules/schedule/presentation/pages/schedule_page.dart';
+import '../../modules/shift/presentation/pages/shift_form_page.dart';
+import '../../modules/shift/presentation/pages/shifts_page.dart';
+import '../../modules/shift/domain/entities/shift_entity.dart';
 import '../../modules/organization/presentation/pages/edit_organization_page.dart';
 import 'route_names.dart';
 
@@ -72,6 +76,9 @@ String? resolveAuthRedirect({
     AppRoutes.inviteEmployee,
     AppRoutes.ownerJoinRequests,
     AppRoutes.editOrganization,
+    AppRoutes.shifts,
+    AppRoutes.shiftCreate,
+    AppRoutes.shiftEdit,
   };
   final hasVerifiedSession = auth.hasVerifiedSession;
   final isRestoring =
@@ -127,9 +134,11 @@ String? resolveAuthRedirect({
 
   final isEmployeeManagementPath = _isEmployeeManagementPath(location);
   final isOwnerJoinRequestPath = _isOwnerJoinRequestPath(location);
+  final isShiftPath = _isShiftPath(location);
   if ((ownerOnlyPaths.contains(location) ||
           isEmployeeManagementPath ||
-          isOwnerJoinRequestPath) &&
+          isOwnerJoinRequestPath ||
+          isShiftPath) &&
       !auth.isOwner) {
     return AppRoutes.permission;
   }
@@ -145,6 +154,9 @@ String? resolveAuthRedirect({
     AppRoutes.inviteEmployee,
     AppRoutes.ownerJoinRequests,
     AppRoutes.schedule,
+    AppRoutes.shifts,
+    AppRoutes.shiftCreate,
+    AppRoutes.shiftEdit,
     AppRoutes.more,
     AppRoutes.editProfile,
     AppRoutes.team,
@@ -152,7 +164,8 @@ String? resolveAuthRedirect({
   };
   if ((activeAccessPaths.contains(location) ||
           isEmployeeManagementPath ||
-          isOwnerJoinRequestPath) &&
+          isOwnerJoinRequestPath ||
+          isShiftPath) &&
       auth.membershipAccess != MembershipAccess.active) {
     return _landingPath(auth);
   }
@@ -188,6 +201,13 @@ bool _isOwnerJoinRequestPath(String location) {
   return segments.length == 2 &&
       segments.first == 'join-requests' &&
       segments.last.isNotEmpty;
+}
+
+bool _isShiftPath(String location) {
+  final segments = Uri.parse(location).pathSegments;
+  return segments.length >= 2 &&
+      segments[0] == 'schedule' &&
+      segments[1] == 'shifts';
 }
 
 GoRouter createAppRouter(AuthBloc authBloc, AuthRouterRefresh refresh) =>
@@ -334,6 +354,26 @@ GoRouter createAppRouter(AuthBloc authBloc, AuthRouterRefresh refresh) =>
           path: AppRoutes.schedule,
           name: 'schedule',
           builder: (context, state) => const SchedulePage(),
+        ),
+        GoRoute(
+          path: AppRoutes.shifts,
+          name: 'shifts',
+          builder: (context, state) => const ShiftsPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.shiftCreate,
+          name: 'shift-create',
+          builder: (context, state) => ShiftFormPage(
+            organizationId: context.read<AuthBloc>().state.organizationId!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.shiftEdit,
+          name: 'shift-edit',
+          builder: (context, state) => ShiftFormPage(
+            organizationId: context.read<AuthBloc>().state.organizationId!,
+            shift: state.extra as ShiftEntity,
+          ),
         ),
         GoRoute(
           path: AppRoutes.more,

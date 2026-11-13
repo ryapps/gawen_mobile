@@ -72,6 +72,14 @@ class GawenPopupMenuButton<T> extends StatelessWidget {
       enabled: enabled && actions.isNotEmpty,
       tooltip: tooltip,
       onSelected: onSelected,
+      elevation: 8,
+      shadowColor: Colors.black.withValues(alpha: 0.14),
+      surfaceTintColor: Colors.transparent,
+      color: GawenColors.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(GawenRadius.lg),
+        side: const BorderSide(color: GawenColors.border),
+      ),
       itemBuilder: (context) => actions
           .map(
             (action) => PopupMenuItem<T>(

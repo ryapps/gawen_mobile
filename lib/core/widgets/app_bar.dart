@@ -13,6 +13,7 @@ class GawenAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leadingWidth,
     this.isLeadingEnabled = false,
     this.onBack,
+    this.height = 70.0,
   });
 
   final String? title;
@@ -21,9 +22,9 @@ class GawenAppBar extends StatelessWidget implements PreferredSizeWidget {
   final double? leadingWidth;
   final bool isLeadingEnabled;
   final VoidCallback? onBack;
-
+  final double? height;
   @override
-  Size get preferredSize => const Size.fromHeight(70);
+  Size get preferredSize => Size.fromHeight(height ?? 70.0);
 
   @override
   Widget build(BuildContext context) => AppBar(

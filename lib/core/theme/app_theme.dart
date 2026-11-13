@@ -16,7 +16,9 @@ abstract final class GawenColors {
   static const error = Color(0xFFD94F4F);
   static const errorSoft = Color(0xFFFFF0F0);
   static const info = Color(0xFF3478D4);
+  static const infoSoft = Color(0xFFEBDDFA);
   static const surface = Colors.white;
+
 }
 
 abstract final class GawenSpacing {

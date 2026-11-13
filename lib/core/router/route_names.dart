@@ -20,6 +20,9 @@ abstract final class AppRoutes {
   static const organizationSetup = '/organization/setup';
   static const editOrganization = '/organization/edit';
   static const schedule = '/schedule';
+  static const shifts = '/schedule/shifts';
+  static const shiftCreate = '/schedule/shifts/create';
+  static const shiftEdit = '/schedule/shifts/:shiftId/edit';
   static const more = '/more';
   static const editProfile = '/profile/edit';
   static const team = '/team';
@@ -31,6 +34,8 @@ abstract final class AppRoutes {
       '${employeeDetailPath(employeeId)}/edit';
   static String ownerJoinRequestDetailPath(String requestId) =>
       '/join-requests/${Uri.encodeComponent(requestId)}';
+  static String shiftEditPath(String shiftId) =>
+      '/schedule/shifts/${Uri.encodeComponent(shiftId)}/edit';
 }
 
 String? safeAuthReturnPath(String? path) => switch (path) {

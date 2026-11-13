@@ -194,13 +194,13 @@ class _GawenButton extends StatelessWidget {
             ),
           )
         : icon == null
-        ? Text(label)
+        ? Text(label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: GawenTextStyles.label.fontSize))
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18),
+              Icon(icon, size: 20),
               const SizedBox(width: GawenSpacing.sm),
-              Text(label),
+              Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
             ],
           );
     return builder(context, enabled && !isLoading ? onPressed : null, child);

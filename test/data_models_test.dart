@@ -8,8 +8,42 @@ import 'package:frontend/modules/invitation/data/models/invitation_model.dart';
 import 'package:frontend/modules/organization/data/models/organization_model.dart';
 import 'package:frontend/modules/organization/domain/entities/organization_business_type.dart';
 import 'package:frontend/modules/regions/data/models/administrative_region_model.dart';
+import 'package:frontend/modules/shift/data/models/shift_model.dart';
 
 void main() {
+  test('shift model parses API data and computes overnight duration', () {
+    final shift = ShiftModel.fromJson({
+      'id': 'shift-1',
+      'organizationId': 'organization-1',
+      'name': 'Shift Malam',
+      'startTime': '20:00',
+      'endTime': '04:00',
+      'isActive': true,
+      'createdAt': '2026-11-12T00:00:00.000Z',
+      'updatedAt': '2026-11-12T01:00:00.000Z',
+    });
+
+    expect(shift.id, 'shift-1');
+    expect(shift.isActive, isTrue);
+    expect(shift.durationMinutes, 480);
+    expect(shift.crossesMidnight, isTrue);
+    expect(shift.createdAt, isNotNull);
+  });
+
+  test('shift model rejects invalid required fields', () {
+    expect(
+      () => ShiftModel.fromJson({
+        'id': 'shift-1',
+        'organizationId': 'organization-1',
+        'name': 'Shift',
+        'startTime': '08:00',
+        'endTime': '16:00',
+        'isActive': 'true',
+      }),
+      throwsFormatException,
+    );
+  });
+
   test('administrative region models accept API string and numeric IDs', () {
     expect(
       AdministrativeRegionModel.fromJson({

@@ -16,6 +16,8 @@ import 'modules/organization/data/organization_repository.dart';
 import 'modules/organization/presentation/bloc/organization_bloc.dart';
 import 'modules/regions/data/region_repository.dart';
 import 'modules/regions/presentation/bloc/region_bloc.dart';
+import 'modules/shift/data/shift_repository.dart';
+import 'modules/shift/presentation/bloc/shift_bloc.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +30,7 @@ Future<void> main() async {
         BlocProvider(create: (_) => RegionBloc(RegionRepository())),
         BlocProvider(create: (_) => EmployeeBloc(EmployeeRepository())),
         BlocProvider(create: (_) => InvitationBloc(InvitationRepository())),
+        BlocProvider(create: (_) => ShiftBloc(ShiftRepository())),
       ],
       child: const GawenApp(),
     ),

@@ -343,7 +343,7 @@ class _EmailInvitationSection extends StatelessWidget {
           child: GawenTextField(
             controller: controller,
             label: 'Email karyawan',
-            hint: 'nama@email.com',
+            hint: 'Masukkan email karyawan',
             icon: Icons.mail_outline,
             keyboardType: TextInputType.emailAddress,
             validator: (value) {

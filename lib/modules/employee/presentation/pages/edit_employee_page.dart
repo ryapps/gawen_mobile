@@ -139,7 +139,7 @@ class _EditEmployeePageState extends State<EditEmployeePage> {
                       GawenTextField(
                         controller: _positionController,
                         label: 'Jabatan',
-                        hint: 'Contoh: Kasir',
+                        hint: 'Masukkan jabatan',
                         icon: Icons.badge_outlined,
                         maxLength: 120,
                         textCapitalization: TextCapitalization.words,

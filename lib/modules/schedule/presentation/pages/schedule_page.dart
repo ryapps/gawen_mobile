@@ -5,6 +5,8 @@ import 'package:frontend/core/theme/app_theme.dart';
 import 'package:frontend/core/widgets/gawen_page.dart';
 import 'package:frontend/modules/auth/presentation/bloc/auth_bloc.dart';
 import 'package:frontend/core/widgets/main_navigation.dart';
+import 'package:frontend/core/widgets/gawen_button.dart';
+import 'package:go_router/go_router.dart';
 
 class SchedulePage extends StatelessWidget {
   const SchedulePage({super.key});
@@ -18,9 +20,9 @@ class SchedulePage extends StatelessWidget {
         isOwner: isOwner,
         currentPath: AppRoutes.schedule,
       ),
-      child: const Center(
+      child: Center(
         child: Padding(
-          padding: EdgeInsets.all(28),
+          padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -31,16 +33,23 @@ class SchedulePage extends StatelessWidget {
               ),
               SizedBox(height: 16),
               Text(
-                'Fitur jadwal belum tersedia',
+                'Jadwal Karyawan',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
               ),
               SizedBox(height: 8),
               Text(
-                'Belum ada API jadwal yang dapat digunakan. Informasi jadwal akan tampil setelah fitur tersedia.',
+                'Penerapan shift ke karyawan berdasarkan tanggal akan tersedia setelah fitur Schedule Management dibuat.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: GawenColors.muted, height: 1.5),
               ),
+              SizedBox(height: 20),
+              if (isOwner)
+                GawenPrimaryButton(
+                  label: 'Kelola Shift',
+                  icon: Icons.schedule_outlined,
+                  onPressed: () => context.push(AppRoutes.shifts),
+                ),
             ],
           ),
         ),

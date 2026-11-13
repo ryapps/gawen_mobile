@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:frontend/core/theme/app_theme.dart';
 import 'package:frontend/modules/auth/presentation/validators/auth_form_validators.dart';
 import 'package:go_router/go_router.dart';
 
@@ -94,150 +95,151 @@ class _RegistrationPageState extends State<RegistrationPage> {
     builder: (context, state) {
       final loading = state.status == AuthStatus.loading;
       final owner = widget.isOwner;
-      return Scaffold(
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                GawenAppBar(
-                  isLeadingEnabled: true,
-                  leadingWidth: 60.0,
-                  onBack: () => widget.invitationToken == null
-                      ? context.go(AppRoutes.welcome)
-                      : context.go(
-                          AppRoutes.invitation,
-                          extra: widget.invitationToken,
-                        ),
-                ),
-                const SizedBox(height: 14),
-                ScreenIntro(
-                  title: owner
-                      ? 'Buat Akun Pemilik Usaha'
-                      : 'Buat Akun Karyawan',
-                  description: owner
-                      ? 'Mulai kelola tim kerjamu dengan lebih praktis.'
-                      : 'Buat akun untuk terhubung dengan tempat kerjamu.',
-                ),
-                Form(
-                  key: _formKey,
-                  child: Column(
-                    children: [
-                      GawenTextField(
-                        controller: _nameController,
-                        label: 'Nama lengkap',
-                        hint: 'Masukkan nama lengkap',
-                        icon: Icons.person_outline,
-                        textCapitalization: TextCapitalization.words,
-                        textInputAction: TextInputAction.next,
-                        maxLength: 120,
-                        validator: (value) {
-                          final name = value?.trim() ?? '';
-                          if (name.isEmpty) return 'Nama wajib diisi.';
-                          if (name.length > 120) {
-                            return 'Maksimal 120 karakter.';
-                          }
-                          return null;
-                        },
-                      ),
-                      if (owner)
-                        GawenTextField(
-                          controller: _organizationController,
-                          label: 'Nama usaha',
-                          hint: 'Contoh: Kopi Pagi',
-                          icon: Icons.work_outline,
-                          textCapitalization: TextCapitalization.words,
-                          textInputAction: TextInputAction.next,
-                          validator: (value) {
-                            final organization = value?.trim() ?? '';
-                            if (organization.length < 2) {
-                              return 'Nama usaha minimal 2 karakter.';
-                            }
-                            if (organization.length > 120) {
-                              return 'Maksimal 120 karakter.';
-                            }
-                            return null;
-                          },
-                        ),
-                      GawenTextField(
-                        controller: _emailController,
-                        label: 'Email',
-                        hint: 'nama@email.com',
-                        icon: Icons.mail_outline,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        validator: validateAuthEmail,
-                      ),
-                      GawenTextField(
-                        controller: _passwordController,
-                        label: 'Password',
-                        hint: 'Minimal 8 karakter',
-                        icon: Icons.lock_outline,
-                        obscureText: true,
-                        textInputAction: TextInputAction.next,
-                        validator: PasswordValidator.validateNewPassword,
-                      ),
-                      GawenTextField(
-                        controller: _confirmationController,
-                        label: 'Konfirmasi Password',
-                        hint: 'Ulangi password',
-                        icon: Icons.lock_outline,
-                        obscureText: true,
-                        textInputAction: TextInputAction.done,
-                        validator: (value) =>
-                            PasswordValidator.validateConfirmation(
-                              confirmation: value,
-                              password: _passwordController.text,
-                            ),
-                      ),
-
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        width: double.infinity,
-                        child: GawenPrimaryButton(
-                          label: owner ? 'Buat Akun' : 'Daftar',
-                          onPressed: _submit,
-                          isLoading: loading,
-                        ),
-                      ),
-                    ],
+      return GawenPage(
+        appBar:  GawenAppBar(
+              isLeadingEnabled: true,
+              leadingWidth: 60.0,
+              onBack: () => widget.invitationToken == null
+                  ? context.go(AppRoutes.welcome)
+                  : context.go(
+                      AppRoutes.invitation,
+                      extra: widget.invitationToken,
+                    ),
+            ),
+        scrollable: false,
+        safeArea: true,
+        padding: const EdgeInsets.symmetric(
+          horizontal: GawenSpacing.pageHorizontal,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+           
+            const SizedBox(height: 14),
+            ScreenIntro(
+              title: owner
+                  ? 'Buat Akun Pemilik Usaha'
+                  : 'Buat Akun Karyawan',
+              description: owner
+                  ? 'Mulai kelola tim kerjamu dengan lebih praktis.'
+                  : 'Buat akun untuk terhubung dengan tempat kerjamu.',
+            ),
+            Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  GawenTextField(
+                    controller: _nameController,
+                    label: 'Nama lengkap',
+                    hint: 'Masukkan nama lengkap',
+                    icon: Icons.person_outline,
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
+                    maxLength: 120,
+                    validator: (value) {
+                      final name = value?.trim() ?? '';
+                      if (name.isEmpty) return 'Nama wajib diisi.';
+                      if (name.length > 120) {
+                        return 'Maksimal 120 karakter.';
+                      }
+                      return null;
+                    },
                   ),
-                ),
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 20),
-                    child: Wrap(
-                      children: [
-                        const Text('Sudah punya akun? '),
-                        TextButton(
-                          onPressed: loading
-                              ? null
-                              : () => context.push(
-                                  AppRoutes.login,
-                                  extra: widget.invitationToken == null
-                                      ? null
-                                      : InvitationLoginIntent(
-                                          widget.invitationToken!,
-                                        ),
-                                ),
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: const Text(
-                            'Masuk',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
+                  if (owner)
+                    GawenTextField(
+                      controller: _organizationController,
+                      label: 'Nama usaha',
+                      hint: 'Masukkan nama usaha',
+                      icon: Icons.work_outline,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      validator: (value) {
+                        final organization = value?.trim() ?? '';
+                        if (organization.length < 2) {
+                          return 'Nama usaha minimal 2 karakter.';
+                        }
+                        if (organization.length > 120) {
+                          return 'Maksimal 120 karakter.';
+                        }
+                        return null;
+                      },
+                    ),
+                  GawenTextField(
+                    controller: _emailController,
+                    label: 'Email',
+                    hint: 'Masukkan email',
+                    icon: Icons.mail_outline,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: validateAuthEmail,
+                  ),
+                  GawenTextField(
+                    controller: _passwordController,
+                    label: 'Password',
+                    hint: 'Masukkan password',
+                    icon: Icons.lock_outline,
+                    obscureText: true,
+                    textInputAction: TextInputAction.next,
+                    validator: PasswordValidator.validateNewPassword,
+                  ),
+                  GawenTextField(
+                    controller: _confirmationController,
+                    label: 'Konfirmasi Password',
+                    hint: 'Ulangi password',
+                    icon: Icons.lock_outline,
+                    obscureText: true,
+                    textInputAction: TextInputAction.done,
+                    validator: (value) =>
+                        PasswordValidator.validateConfirmation(
+                          confirmation: value,
+                          password: _passwordController.text,
                         ),
-                      ],
+                  ),
+                
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: GawenPrimaryButton(
+                      label: owner ? 'Buat Akun' : 'Daftar',
+                      onPressed: _submit,
+                      isLoading: loading,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: Wrap(
+                  children: [
+                    const Text('Sudah punya akun? '),
+                    TextButton(
+                      onPressed: loading
+                          ? null
+                          : () => context.push(
+                              AppRoutes.login,
+                              extra: widget.invitationToken == null
+                                  ? null
+                                  : InvitationLoginIntent(
+                                      widget.invitationToken!,
+                                    ),
+                            ),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text(
+                        'Masuk',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       );
     },

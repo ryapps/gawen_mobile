@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/core/widgets/app_bar.dart';
-import 'package:go_router/go_router.dart';
-
-import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/gawen_page.dart';
 
