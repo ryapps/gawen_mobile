@@ -27,6 +27,10 @@ import '../../modules/employee/presentation/pages/edit_employee_page.dart';
 import '../../modules/more/presentation/pages/more_page.dart';
 import '../../modules/home/presentation/pages/permission_page.dart';
 import '../../modules/schedule/presentation/pages/schedule_page.dart';
+import '../../modules/schedule/presentation/pages/create_schedule_page.dart';
+import '../../modules/schedule/presentation/pages/schedule_detail_page.dart';
+import '../../modules/schedule/presentation/pages/edit_schedule_page.dart';
+import '../../modules/schedule/domain/entities/schedule_entity.dart';
 import '../../modules/shift/presentation/pages/shift_form_page.dart';
 import '../../modules/shift/presentation/pages/shifts_page.dart';
 import '../../modules/shift/domain/entities/shift_entity.dart';
@@ -76,6 +80,9 @@ String? resolveAuthRedirect({
     AppRoutes.inviteEmployee,
     AppRoutes.ownerJoinRequests,
     AppRoutes.editOrganization,
+    AppRoutes.scheduleCreate,
+    AppRoutes.scheduleDetail,
+    AppRoutes.scheduleEdit,
     AppRoutes.shifts,
     AppRoutes.shiftCreate,
     AppRoutes.shiftEdit,
@@ -154,6 +161,8 @@ String? resolveAuthRedirect({
     AppRoutes.inviteEmployee,
     AppRoutes.ownerJoinRequests,
     AppRoutes.schedule,
+    AppRoutes.scheduleCreate,
+    AppRoutes.scheduleEdit,
     AppRoutes.shifts,
     AppRoutes.shiftCreate,
     AppRoutes.shiftEdit,
@@ -356,6 +365,22 @@ GoRouter createAppRouter(AuthBloc authBloc, AuthRouterRefresh refresh) =>
           builder: (context, state) => const SchedulePage(),
         ),
         GoRoute(
+          path: AppRoutes.scheduleCreate,
+          name: 'schedule-create',
+          builder: (context, state) => CreateSchedulePage(
+            selectedDate:
+                state.uri.queryParameters['date'] ??
+                DateTime.now().toIso8601String().substring(0, 10),
+            initialShiftId: state.uri.queryParameters['shiftId'],
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.scheduleEdit,
+          name: 'schedule-edit',
+          builder: (context, state) =>
+              EditSchedulePage(schedule: state.extra as ScheduleEntity),
+        ),
+        GoRoute(
           path: AppRoutes.shifts,
           name: 'shifts',
           builder: (context, state) => const ShiftsPage(),
@@ -373,6 +398,14 @@ GoRouter createAppRouter(AuthBloc authBloc, AuthRouterRefresh refresh) =>
           builder: (context, state) => ShiftFormPage(
             organizationId: context.read<AuthBloc>().state.organizationId!,
             shift: state.extra as ShiftEntity,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.scheduleDetail,
+          name: 'schedule-detail',
+          builder: (context, state) => ScheduleDetailPage(
+            assignmentId: state.pathParameters['assignmentId']!,
+            group: state.extra as List<ScheduleEntity>?,
           ),
         ),
         GoRoute(

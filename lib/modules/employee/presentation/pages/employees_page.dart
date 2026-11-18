@@ -7,6 +7,7 @@ import 'package:frontend/core/router/route_names.dart';
 import 'package:frontend/core/theme/app_theme.dart';
 import 'package:frontend/core/widgets/app_bar.dart';
 import 'package:frontend/core/widgets/gawen_empty_state.dart';
+import 'package:frontend/core/widgets/gawen_filter_chip.dart';
 import 'package:frontend/core/widgets/gawen_loading.dart';
 import 'package:frontend/core/widgets/gawen_page.dart';
 import 'package:frontend/core/widgets/gawen_toast.dart';
@@ -206,23 +207,26 @@ class _EmployeesPageState extends State<EmployeesPage> {
                 Wrap(
                   spacing: 8,
                   children: [
-                    StatusFilterChip(
+                    GawenFilterChip(
                       label: 'Semua',
-                      status: null,
-                      filterStatus: _filterStatus,
-                      onFilterChanged: _handleFilterChanged,
+                      selected: _filterStatus == null,
+                      onSelected: (_) => _handleFilterChanged(null),
                     ),
-                    StatusFilterChip(
+                    GawenFilterChip(
                       label: 'Aktif',
-                      status: EmployeeEmploymentStatus.active,
-                      filterStatus: _filterStatus,
-                      onFilterChanged: _handleFilterChanged,
+                      selected:
+                          _filterStatus == EmployeeEmploymentStatus.active,
+                      onSelected: (selected) => _handleFilterChanged(
+                        selected ? EmployeeEmploymentStatus.active : null,
+                      ),
                     ),
-                    StatusFilterChip(
+                    GawenFilterChip(
                       label: 'Nonaktif',
-                      status: EmployeeEmploymentStatus.inactive,
-                      filterStatus: _filterStatus,
-                      onFilterChanged: _handleFilterChanged,
+                      selected:
+                          _filterStatus == EmployeeEmploymentStatus.inactive,
+                      onSelected: (selected) => _handleFilterChanged(
+                        selected ? EmployeeEmploymentStatus.inactive : null,
+                      ),
                     ),
                   ],
                 ),

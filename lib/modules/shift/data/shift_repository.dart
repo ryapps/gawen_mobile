@@ -34,10 +34,16 @@ class ShiftRepository {
     required String name,
     required String startTime,
     required String endTime,
+    required int capacity,
   }) => executeApiRequest(() async {
     final response = await _client.post<Map<String, dynamic>>(
       '/api/organizations/$organizationId/shifts',
-      data: {'name': name, 'startTime': startTime, 'endTime': endTime},
+      data: {
+        'name': name,
+        'startTime': startTime,
+        'endTime': endTime,
+        'capacity': capacity,
+      },
     );
     return _parseShift(response, 'Respons pembuatan shift tidak valid.');
   });
@@ -49,12 +55,14 @@ class ShiftRepository {
     String? startTime,
     String? endTime,
     bool? isActive,
+    int? capacity,
   }) => executeApiRequest(() async {
     final fields = <String, dynamic>{
       ...?name == null ? null : {'name': name},
       ...?startTime == null ? null : {'startTime': startTime},
       ...?endTime == null ? null : {'endTime': endTime},
       ...?isActive == null ? null : {'isActive': isActive},
+      ...?capacity == null ? null : {'capacity': capacity},
     };
     if (fields.isEmpty) {
       throw const ApiFailure('Minimal satu perubahan shift harus diberikan.');

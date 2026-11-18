@@ -18,6 +18,7 @@ void main() {
       'name': 'Shift Malam',
       'startTime': '20:00',
       'endTime': '04:00',
+      'capacity': 3,
       'isActive': true,
       'createdAt': '2026-11-12T00:00:00.000Z',
       'updatedAt': '2026-11-12T01:00:00.000Z',
@@ -25,6 +26,7 @@ void main() {
 
     expect(shift.id, 'shift-1');
     expect(shift.isActive, isTrue);
+    expect(shift.capacity, 3);
     expect(shift.durationMinutes, 480);
     expect(shift.crossesMidnight, isTrue);
     expect(shift.createdAt, isNotNull);

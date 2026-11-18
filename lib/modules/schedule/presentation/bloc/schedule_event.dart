@@ -1,0 +1,105 @@
+sealed class ScheduleEvent {
+  const ScheduleEvent();
+}
+
+final class ScheduleLoadRequested extends ScheduleEvent {
+  const ScheduleLoadRequested({
+    required this.startDate,
+    required this.endDate,
+    this.employeeId,
+    this.shiftId,
+    this.page = 1,
+    this.limit = 20,
+  });
+
+  final String startDate;
+  final String endDate;
+  final String? employeeId;
+  final String? shiftId;
+  final int page;
+  final int limit;
+}
+
+final class ScheduleDetailRequested extends ScheduleEvent {
+  const ScheduleDetailRequested(this.assignmentId);
+
+  final String assignmentId;
+}
+
+class ScheduleCreateRequested extends ScheduleEvent {
+  const ScheduleCreateRequested({
+    required this.employeeId,
+    required this.shiftId,
+    required this.workDate,
+  });
+
+  final String employeeId;
+  final String shiftId;
+  final String workDate;
+}
+
+final class EmployeeAssignmentRequested extends ScheduleCreateRequested {
+  const EmployeeAssignmentRequested({
+    required super.employeeId,
+    required super.shiftId,
+    required super.workDate,
+  });
+}
+
+final class ScheduleBulkCreateRequested extends ScheduleEvent {
+  const ScheduleBulkCreateRequested({
+    required this.employeeIds,
+    required this.shiftId,
+    required this.workDate,
+  });
+
+  final List<String> employeeIds;
+  final String shiftId;
+  final String workDate;
+}
+
+final class ScheduleUpdateRequested extends ScheduleEvent {
+  const ScheduleUpdateRequested({
+    required this.assignmentId,
+    this.employeeId,
+    this.shiftId,
+    this.workDate,
+  });
+
+  final String assignmentId;
+  final String? employeeId;
+  final String? shiftId;
+  final String? workDate;
+}
+
+final class ScheduleDeleteRequested extends ScheduleEvent {
+  const ScheduleDeleteRequested(this.assignmentId);
+
+  final String assignmentId;
+}
+
+final class UnscheduledEmployeesRequested extends ScheduleEvent {
+  const UnscheduledEmployeesRequested(this.workDate);
+
+  final String workDate;
+}
+
+final class MyScheduleLoadRequested extends ScheduleEvent {
+  const MyScheduleLoadRequested({
+    required this.startDate,
+    required this.endDate,
+  });
+
+  final String startDate;
+  final String endDate;
+}
+
+final class MyScheduleDetailRequested extends ScheduleEvent {
+  const MyScheduleDetailRequested(this.assignmentId);
+
+  final String assignmentId;
+}
+
+final class ScheduleStateResetRequested extends ScheduleEvent {
+  const ScheduleStateResetRequested();
+}

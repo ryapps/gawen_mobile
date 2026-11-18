@@ -5,6 +5,7 @@ class ShiftEntity {
     required this.name,
     required this.startTime,
     required this.endTime,
+    required this.capacity,
     required this.isActive,
     this.createdAt,
     this.updatedAt,
@@ -15,6 +16,7 @@ class ShiftEntity {
   final String name;
   final String startTime;
   final String endTime;
+  final int capacity;
   final bool isActive;
   final DateTime? createdAt;
   final DateTime? updatedAt;

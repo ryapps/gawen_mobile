@@ -7,6 +7,7 @@ class ShiftModel extends ShiftEntity {
     required super.name,
     required super.startTime,
     required super.endTime,
+    required super.capacity,
     required super.isActive,
     super.createdAt,
     super.updatedAt,
@@ -19,12 +20,15 @@ class ShiftModel extends ShiftEntity {
     final startTime = json['startTime'];
     final endTime = json['endTime'];
     final isActive = json['isActive'];
+    final capacity = json['capacity'] ?? 1;
     if (id is! String ||
         organizationId is! String ||
         name is! String ||
         startTime is! String ||
         endTime is! String ||
-        isActive is! bool) {
+        isActive is! bool ||
+        capacity is! int ||
+        capacity < 1) {
       throw const FormatException('Data shift tidak valid.');
     }
     return ShiftModel(
@@ -33,6 +37,7 @@ class ShiftModel extends ShiftEntity {
       name: name,
       startTime: startTime,
       endTime: endTime,
+      capacity: capacity,
       isActive: isActive,
       createdAt: _date(json['createdAt']),
       updatedAt: _date(json['updatedAt']),
@@ -45,6 +50,7 @@ class ShiftModel extends ShiftEntity {
     'name': name,
     'startTime': startTime,
     'endTime': endTime,
+    'capacity': capacity,
     'isActive': isActive,
     if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
     if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),

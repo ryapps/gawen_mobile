@@ -16,12 +16,14 @@ final class ShiftCreated extends ShiftEvent {
     required this.name,
     required this.startTime,
     required this.endTime,
+    required this.capacity,
   });
 
   final String organizationId;
   final String name;
   final String startTime;
   final String endTime;
+  final int capacity;
 }
 
 final class ShiftUpdated extends ShiftEvent {
@@ -32,6 +34,7 @@ final class ShiftUpdated extends ShiftEvent {
     this.startTime,
     this.endTime,
     this.isActive,
+    this.capacity,
   });
 
   final String organizationId;
@@ -40,6 +43,7 @@ final class ShiftUpdated extends ShiftEvent {
   final String? startTime;
   final String? endTime;
   final bool? isActive;
+  final int? capacity;
 }
 
 final class ShiftDeleted extends ShiftEvent {

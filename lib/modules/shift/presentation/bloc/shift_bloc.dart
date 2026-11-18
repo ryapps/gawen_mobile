@@ -58,6 +58,7 @@ class ShiftBloc extends Bloc<ShiftEvent, ShiftState> {
         name: event.name,
         startTime: event.startTime,
         endTime: event.endTime,
+        capacity: event.capacity,
       );
       emit(
         state.copyWith(
@@ -88,6 +89,7 @@ class ShiftBloc extends Bloc<ShiftEvent, ShiftState> {
         startTime: event.startTime,
         endTime: event.endTime,
         isActive: event.isActive,
+        capacity: event.capacity,
       ),
     );
   }

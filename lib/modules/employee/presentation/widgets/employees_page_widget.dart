@@ -7,48 +7,6 @@ import 'package:frontend/modules/employee/domain/entities/employee_entity.dart';
 import 'package:frontend/modules/employee/presentation/widgets/employee_status_badge.dart';
 import 'package:go_router/go_router.dart';
 
-class StatusFilterChip extends StatelessWidget {
-  const StatusFilterChip({
-    super.key,
-    required this.label,
-    this.status,
-    required this.filterStatus,
-    required this.onFilterChanged,
-  });
-
-  final String label;
-  final EmployeeEmploymentStatus? status;
-  final EmployeeEmploymentStatus? filterStatus;
-  final Function(EmployeeEmploymentStatus?) onFilterChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: filterStatus == status,
-      showCheckmark: false,
-      selectedColor: GawenColors.primary,
-      labelStyle: TextStyle(
-        color: filterStatus == status
-            ? GawenColors.primarySoft
-            : GawenColors.text,
-        fontWeight: filterStatus == status ? FontWeight.w700 : FontWeight.w400,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: GawenColors.border),
-      ),
-      onSelected: (selected) {
-        if (selected) {
-          onFilterChanged(status);
-        } else {
-          onFilterChanged(null);
-        }
-      },
-    );
-  }
-}
-
 class EmployeeListTile extends StatelessWidget {
   const EmployeeListTile({required this.employee, super.key});
 

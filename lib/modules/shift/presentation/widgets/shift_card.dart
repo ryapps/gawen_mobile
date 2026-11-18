@@ -45,16 +45,20 @@ class ShiftCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: shift.isActive ? 
-                  shift.startTime == '18:00' 
-                      ? GawenColors.infoSoft
-                      : GawenColors.warningSoft
+              color: shift.isActive
+                  ? shift.startTime == '18:00'
+                        ? GawenColors.infoSoft
+                        : GawenColors.warningSoft
                   : GawenColors.background,
               borderRadius: BorderRadius.circular(GawenRadius.md),
             ),
             child: Icon(
               _icon,
-              color: shift.isActive ? shift.startTime == '18:00' ? GawenColors.info : GawenColors.warning : GawenColors.muted,
+              color: shift.isActive
+                  ? shift.startTime == '18:00'
+                        ? GawenColors.info
+                        : GawenColors.warning
+                  : GawenColors.muted,
             ),
           ),
           const SizedBox(width: GawenSpacing.lg),

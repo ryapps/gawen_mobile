@@ -60,7 +60,7 @@ class _ShiftsPageState extends State<ShiftsPage> {
     child: GawenPage(
       appBar: GawenAppBar(
         isLeadingEnabled: true,
-        leadingWidth: 60.0, 
+        leadingWidth: 60.0,
         height: 50.0,
       ),
       safeArea: true,
@@ -85,10 +85,7 @@ class _ShiftsPageState extends State<ShiftsPage> {
               .toList();
           return ListView(
             children: [
-              Text(
-                'Kelola shift kerja',
-                style: GawenTextStyles.title,
-              ),
+              Text('Kelola shift kerja', style: GawenTextStyles.title),
               const SizedBox(height: GawenSpacing.md),
               const Text(
                 'Atur jam kerja dan shift untuk operasional usaha Anda.',
@@ -218,7 +215,13 @@ class _SectionLabel extends StatelessWidget {
           color: GawenColors.primarySoft,
           borderRadius: BorderRadius.circular(GawenRadius.pill),
         ),
-        child: Text('$count', style: GawenTextStyles.label.copyWith(color: GawenColors.primary, fontSize: 11)),
+        child: Text(
+          '$count',
+          style: GawenTextStyles.label.copyWith(
+            color: GawenColors.primary,
+            fontSize: 11,
+          ),
+        ),
       ),
     ],
   );

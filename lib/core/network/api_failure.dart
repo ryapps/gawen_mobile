@@ -2,9 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 
 class ApiFailure implements Exception {
-  const ApiFailure(this.message);
+  const ApiFailure(this.message, {this.code});
 
   final String message;
+  final String? code;
 
   @override
   String toString() => message;
@@ -30,6 +31,15 @@ String dioErrorMessage(DioException error) {
     return 'Terjadi masalah pada server. Silakan coba lagi.';
   }
   if (body is Map<String, dynamic> && body['message'] is String) {
+    final code = body['code'];
+    if (code == 'SHIFT_CAPACITY_EXCEEDED') {
+      final capacityDetails = _capacityConflictDetails(body['details']);
+      return 'Kapasitas shift sudah penuh. Tidak ada slot karyawan yang '
+          'tersedia.$capacityDetails';
+    }
+    if (code == 'SHIFT_CAPACITY_BELOW_EXISTING_ASSIGNMENTS') {
+      return 'Kapasitas tidak dapat dikurangi karena masih ada jadwal yang menggunakan jumlah karyawan lebih banyak.';
+    }
     final message = friendlyErrorMessage(body['message'] as String);
     final details = body['details'];
     if (details is List) {
@@ -58,6 +68,21 @@ String dioErrorMessage(DioException error) {
       return 'Data yang diminta tidak ditemukan.';
   }
   return _unknownErrorMessage;
+}
+
+String _capacityConflictDetails(Object? value) {
+  if (value is! List) return '';
+  final fields = <String, String>{};
+  for (final item in value.whereType<Map<String, dynamic>>()) {
+    final path = item['path'];
+    final message = item['message'];
+    if (path is String && message is String) fields[path] = message;
+  }
+  final capacity = fields['capacity'];
+  final filled = fields['filled'];
+  final requested = fields['requested'];
+  if (capacity == null || filled == null || requested == null) return '';
+  return ' $capacity $filled $requested';
 }
 
 const _unknownErrorMessage = 'Terjadi kesalahan. Silakan coba lagi.';

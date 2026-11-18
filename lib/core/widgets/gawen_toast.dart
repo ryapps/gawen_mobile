@@ -113,12 +113,25 @@ class _ActiveToast {
   final ValueNotifier<bool> visible;
   Timer? dismissTimer;
   Timer? exitTimer;
+  bool _disposed = false;
+  bool _removed = false;
 
   void _removeImmediately() {
     dismissTimer?.cancel();
     exitTimer?.cancel();
-    if (entry.mounted) entry.remove();
-    entry.dispose();
+    if (!_removed) {
+      _removed = true;
+      entry.remove();
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _disposeEntry());
+  }
+
+  void _disposeEntry() {
+    if (!_disposed && _removed && !entry.mounted) {
+      _disposed = true;
+      visible.dispose();
+      entry.dispose();
+    }
   }
 }
 

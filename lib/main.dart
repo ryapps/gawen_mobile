@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/config/app_config.dart';
 import 'core/router/app_router.dart';
@@ -18,9 +19,12 @@ import 'modules/regions/data/region_repository.dart';
 import 'modules/regions/presentation/bloc/region_bloc.dart';
 import 'modules/shift/data/shift_repository.dart';
 import 'modules/shift/presentation/bloc/shift_bloc.dart';
+import 'modules/schedule/data/schedule_repository.dart';
+import 'modules/schedule/presentation/bloc/schedule_bloc.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('id_ID');
   await AppConfig.load();
   runApp(
     MultiBlocProvider(
@@ -31,6 +35,7 @@ Future<void> main() async {
         BlocProvider(create: (_) => EmployeeBloc(EmployeeRepository())),
         BlocProvider(create: (_) => InvitationBloc(InvitationRepository())),
         BlocProvider(create: (_) => ShiftBloc(ShiftRepository())),
+        BlocProvider(create: (_) => ScheduleBloc(ScheduleRepository())),
       ],
       child: const GawenApp(),
     ),

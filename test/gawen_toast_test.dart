@@ -76,6 +76,43 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
   });
 
+  testWidgets('toast can be replaced before its overlay entry is mounted', (
+    tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (buildContext) {
+            context = buildContext;
+            return const Scaffold(body: Text('Page content'));
+          },
+        ),
+      ),
+    );
+
+    GawenToast.info(
+      context,
+      message: 'Notifikasi pertama.',
+      duration: const Duration(minutes: 1),
+    );
+    GawenToast.error(
+      context,
+      message: 'Notifikasi kedua.',
+      duration: const Duration(minutes: 1),
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(find.text('Notifikasi pertama.'), findsNothing);
+    expect(find.text('Notifikasi kedua.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Tutup notifikasi'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+  });
+
   testWidgets('toast dismisses itself after its duration', (tester) async {
     late BuildContext context;
     await tester.pumpWidget(

@@ -26,6 +26,7 @@ class ShiftFormPage extends StatefulWidget {
 class _ShiftFormPageState extends State<ShiftFormPage> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
+  late final TextEditingController _capacityController;
   TimeOfDay? _start;
   TimeOfDay? _end;
   bool _active = true;
@@ -36,6 +37,9 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
     super.initState();
     final shift = widget.shift;
     _nameController = TextEditingController(text: shift?.name);
+    _capacityController = TextEditingController(
+      text: '${shift?.capacity ?? 1}',
+    );
     final start = _parseTime(shift?.startTime);
     final end = _parseTime(shift?.endTime);
     _start = start;
@@ -46,6 +50,7 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
   @override
   void dispose() {
     _nameController.dispose();
+    _capacityController.dispose();
     super.dispose();
   }
 
@@ -88,6 +93,18 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
                   ? 'Nama shift wajib diisi'
                   : null,
             ),
+            GawenTextField(
+              controller: _capacityController,
+              label: 'Maksimal Karyawan',
+              hint: 'Masukkan jumlah maksimal karyawan',
+              keyboardType: TextInputType.number,
+              validator: (value) {
+                final capacity = int.tryParse(value?.trim() ?? '');
+                return capacity == null || capacity < 1
+                    ? 'Masukkan jumlah minimal 1'
+                    : null;
+              },
+            ),
             const SizedBox(height: GawenSpacing.lg),
             Row(
               children: [
@@ -124,11 +141,17 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
               const SizedBox(height: GawenSpacing.xl),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Status Shift'),
+                title: Text(
+                  'Status Shift',
+                  style: GawenTextStyles.label.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 subtitle: Text(
                   _active
                       ? 'Shift aktif dapat digunakan untuk jadwal baru.'
                       : 'Shift nonaktif tidak dapat digunakan untuk jadwal baru.',
+                  style: GawenTextStyles.caption,
                 ),
                 value: _active,
                 onChanged: (value) => setState(() => _active = value),
@@ -156,6 +179,7 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
     }
     final start = _formatTime(_start!);
     final end = _formatTime(_end!);
+    final capacity = int.parse(_capacityController.text.trim());
     if (_editing) {
       context.read<ShiftBloc>().add(
         ShiftUpdated(
@@ -164,6 +188,7 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
           name: _nameController.text.trim(),
           startTime: start,
           endTime: end,
+          capacity: capacity,
           isActive: _active,
         ),
       );
@@ -174,6 +199,7 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
           name: _nameController.text.trim(),
           startTime: start,
           endTime: end,
+          capacity: capacity,
         ),
       );
     }
@@ -224,10 +250,17 @@ class _ShiftPreview extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: startMinutes < 18 * 60 ? GawenColors.warningSoft : GawenColors.infoSoft,
+              color: startMinutes < 18 * 60
+                  ? GawenColors.warningSoft
+                  : GawenColors.infoSoft,
               borderRadius: BorderRadius.circular(GawenRadius.md),
             ),
-            child: Icon(_icon, color: startMinutes < 18 * 60 ? GawenColors.warning : GawenColors.info),
+            child: Icon(
+              _icon,
+              color: startMinutes < 18 * 60
+                  ? GawenColors.warning
+                  : GawenColors.info,
+            ),
           ),
           const SizedBox(width: GawenSpacing.lg),
           Expanded(
