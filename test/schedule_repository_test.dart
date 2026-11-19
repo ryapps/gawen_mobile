@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/modules/schedule/data/schedule_repository.dart';
+import 'package:frontend/modules/schedule/domain/entities/schedule_entity.dart';
 
 void main() {
   test(
@@ -72,6 +73,67 @@ void main() {
     expect(request?.data, {'shiftId': 'shift-2'});
   });
 
+  test('schedule repository sends optional note and selected status', () async {
+    final requests = <RequestOptions>[];
+    final repository = ScheduleRepository(
+      client: _client((options) {
+        requests.add(options);
+        if (options.path.endsWith('/bulk')) {
+          return {
+            'status': 'ok',
+            'data': {
+              'schedules': [_scheduleJson()],
+            },
+          };
+        }
+        return {
+          'status': 'ok',
+          'data': {'schedule': _scheduleJson()},
+        };
+      }),
+    );
+
+    await repository.createSchedule(
+      employeeId: 'employee-1',
+      shiftId: 'shift-1',
+      workDate: '2026-11-16',
+      status: ScheduleStatus.published,
+      notes: '  Catatan  ',
+    );
+    await repository.createBulkSchedules(
+      employeeIds: const ['employee-1'],
+      shiftId: 'shift-1',
+      workDate: '2026-11-16',
+      status: ScheduleStatus.draft,
+      notes: 'Catatan bersama',
+    );
+
+    expect(requests[0].data['status'], 'PUBLISHED');
+    expect(requests[0].data['notes'], 'Catatan');
+    expect(requests[1].data['status'], 'DRAFT');
+    expect(requests[1].data['notes'], 'Catatan bersama');
+  });
+
+  test('schedule repository can clear an assignment note', () async {
+    RequestOptions? request;
+    final repository = ScheduleRepository(
+      client: _client((options) {
+        request = options;
+        return {
+          'status': 'ok',
+          'data': {'schedule': _scheduleJson()},
+        };
+      }),
+    );
+
+    await repository.updateSchedule(
+      assignmentId: 'assignment-1',
+      notesProvided: true,
+    );
+
+    expect(request?.data, {'notes': null});
+  });
+
   test('schedule repository rejects an empty partial update', () async {
     final repository = ScheduleRepository(client: _client((_) => {}));
 
@@ -136,6 +198,7 @@ Map<String, dynamic> _scheduleJson() => {
   'startsAt': '2026-11-16T08:00:00.000Z',
   'endsAt': '2026-11-16T16:00:00.000Z',
   'status': 'DRAFT',
+  'notes': null,
   'employee': {'id': 'employee-1', 'name': 'Ayu'},
   'shift': {
     'id': 'shift-1',

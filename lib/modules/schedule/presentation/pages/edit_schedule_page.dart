@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/utils/gawen_date_picker.dart';
 import '../../../../core/widgets/gawen_widgets.dart';
 import '../../../employee/domain/entities/employee_entity.dart';
 import '../../../employee/presentation/bloc/employee_bloc.dart';
@@ -24,6 +25,16 @@ class _EditSchedulePageState extends State<EditSchedulePage> {
     0,
     10,
   );
+  late ScheduleStatus _status = widget.schedule.status;
+  late final _notesController = TextEditingController(
+    text: widget.schedule.notes ?? '',
+  );
+
+  @override
+  void dispose() {
+    _notesController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,36 +79,65 @@ class _EditSchedulePageState extends State<EditSchedulePage> {
               label: Text(_workDate),
             ),
             const SizedBox(height: 20),
-            DropdownButtonFormField<String>(
-              initialValue: _shiftId,
-              decoration: const InputDecoration(labelText: 'Shift aktif'),
-              items: shifts
+            GawenDropdownMenu<String>(
+              label: 'Shift aktif',
+              topPadding: 0,
+              initialSelection: _shiftId,
+              entries: shifts
                   .map(
-                    (shift) => DropdownMenuItem(
+                    (shift) => DropdownMenuEntry(
                       value: shift.id,
-                      child: Text(
-                        '${shift.name} (${shift.startTime}–${shift.endTime})',
-                      ),
+                      label:
+                          '${shift.name} (${shift.startTime}–${shift.endTime})',
                     ),
                   )
                   .toList(),
-              onChanged: (value) => setState(() => _shiftId = value),
+              onSelected: (value) => setState(() => _shiftId = value),
             ),
             const SizedBox(height: 20),
-            DropdownButtonFormField<String>(
-              initialValue: _employeeId,
-              decoration: const InputDecoration(labelText: 'Karyawan'),
-              items: employees
+            GawenDropdownMenu<String>(
+              label: 'Karyawan',
+              topPadding: 0,
+              initialSelection: _employeeId,
+              entries: employees
                   .map(
-                    (employee) => DropdownMenuItem(
+                    (employee) => DropdownMenuEntry(
                       value: employee.id,
-                      child: Text(employee.name),
+                      label: employee.name,
                     ),
                   )
                   .toList(),
-              onChanged: (value) {
+              onSelected: (value) {
                 if (value != null) setState(() => _employeeId = value);
               },
+            ),
+            const SizedBox(height: 20),
+            GawenDropdownMenu<ScheduleStatus>(
+              label: 'Status jadwal',
+              topPadding: 0,
+              initialSelection: _status,
+              entries: ScheduleStatus.values
+                  .map(
+                    (status) => DropdownMenuEntry(
+                      value: status,
+                      label: _statusLabel(status),
+                    ),
+                  )
+                  .toList(),
+              onSelected: (value) {
+                if (value != null) setState(() => _status = value);
+              },
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _notesController,
+              maxLines: 3,
+              maxLength: 1000,
+              decoration: const InputDecoration(
+                labelText: 'Catatan',
+                hintText: 'Opsional',
+                counterText: '',
+              ),
             ),
             const SizedBox(height: 20),
             FilledButton(
@@ -111,10 +151,8 @@ class _EditSchedulePageState extends State<EditSchedulePage> {
   }
 
   Future<void> _pickDate() async {
-    final date = await showDatePicker(
-      context: context,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2035),
+    final date = await showGawenDatePicker(
+      context,
       initialDate: DateTime.parse(_workDate),
     );
     if (date == null || !mounted) return;
@@ -136,6 +174,15 @@ class _EditSchedulePageState extends State<EditSchedulePage> {
               widget.schedule.workDate.toIso8601String().substring(0, 10)
           ? null
           : _workDate,
+      status: _status,
+      notes: _notesController.text,
+      notesProvided: true,
     ),
   );
 }
+
+String _statusLabel(ScheduleStatus status) => switch (status) {
+  ScheduleStatus.draft => 'Draf — belum dipublish',
+  ScheduleStatus.published => 'Publish',
+  ScheduleStatus.cancelled => 'Dibatalkan',
+};

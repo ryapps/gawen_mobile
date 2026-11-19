@@ -1,3 +1,5 @@
+import '../../domain/entities/schedule_entity.dart';
+
 sealed class ScheduleEvent {
   const ScheduleEvent();
 }
@@ -31,11 +33,15 @@ class ScheduleCreateRequested extends ScheduleEvent {
     required this.employeeId,
     required this.shiftId,
     required this.workDate,
+    this.status = ScheduleStatus.draft,
+    this.notes,
   });
 
   final String employeeId;
   final String shiftId;
   final String workDate;
+  final ScheduleStatus status;
+  final String? notes;
 }
 
 final class EmployeeAssignmentRequested extends ScheduleCreateRequested {
@@ -43,6 +49,8 @@ final class EmployeeAssignmentRequested extends ScheduleCreateRequested {
     required super.employeeId,
     required super.shiftId,
     required super.workDate,
+    super.status,
+    super.notes,
   });
 }
 
@@ -51,11 +59,15 @@ final class ScheduleBulkCreateRequested extends ScheduleEvent {
     required this.employeeIds,
     required this.shiftId,
     required this.workDate,
+    this.status = ScheduleStatus.draft,
+    this.notes,
   });
 
   final List<String> employeeIds;
   final String shiftId;
   final String workDate;
+  final ScheduleStatus status;
+  final String? notes;
 }
 
 final class ScheduleUpdateRequested extends ScheduleEvent {
@@ -64,12 +76,18 @@ final class ScheduleUpdateRequested extends ScheduleEvent {
     this.employeeId,
     this.shiftId,
     this.workDate,
+    this.status,
+    this.notes,
+    this.notesProvided = false,
   });
 
   final String assignmentId;
   final String? employeeId;
   final String? shiftId;
   final String? workDate;
+  final ScheduleStatus? status;
+  final String? notes;
+  final bool notesProvided;
 }
 
 final class ScheduleDeleteRequested extends ScheduleEvent {

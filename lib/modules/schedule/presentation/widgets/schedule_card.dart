@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../shift/domain/entities/shift_entity.dart';
@@ -185,8 +185,8 @@ class ScheduleCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
+                  Icon(
+                    CupertinoIcons.chevron_right,
                     color: GawenColors.muted,
                     size: 24,
                   ),
@@ -200,8 +200,8 @@ class ScheduleCard extends StatelessWidget {
                   const Spacer(),
                   Icon(
                     isComplete
-                        ? Icons.check_rounded
-                        : Icons.warning_amber_rounded,
+                        ? CupertinoIcons.checkmark_circle_fill
+                        : CupertinoIcons.exclamationmark_triangle,
                     size: 16,
                     color: isComplete ? GawenColors.muted : GawenColors.warning,
                   ),

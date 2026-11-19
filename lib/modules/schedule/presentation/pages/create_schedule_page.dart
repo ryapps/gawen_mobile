@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:frontend/core/theme/app_theme.dart';
 
 import '../../../../core/widgets/gawen_widgets.dart';
 import '../../../employee/domain/entities/employee_entity.dart';
@@ -51,7 +52,13 @@ class CreateSchedulePage extends StatelessWidget {
         }
       },
       child: GawenPage(
-        appBar: AppBar(title: const Text('Buat jadwal')),
+        appBar: GawenAppBar(
+          title: 'Buat jadwal',
+          isLeadingEnabled: true,
+          leadingWidth: 60,
+          height: 60,
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 0, horizontal: GawenSpacing.pageHorizontal),
         scrollable: false,
         child: shifts.isEmpty || employees.isEmpty
             ? _EmptyCreateState(

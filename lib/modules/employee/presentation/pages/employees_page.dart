@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:frontend/core/router/route_names.dart';
 import 'package:frontend/core/theme/app_theme.dart';
@@ -231,7 +231,7 @@ class _EmployeesPageState extends State<EmployeesPage> {
                   ],
                 ),
                 const Padding(
-                  padding: EdgeInsets.only(top: 18, bottom: 4),
+                  padding: EdgeInsets.symmetric(vertical: 18),
                   child: GawenSectionTitle('Daftar Karyawan'),
                 ),
                 if (state.listStatus == EmployeeListStatus.failure)

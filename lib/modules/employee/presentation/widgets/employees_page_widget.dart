@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:frontend/core/router/route_names.dart';
 import 'package:frontend/core/theme/app_theme.dart';
 import 'package:frontend/core/widgets/gawen_avatar.dart';
@@ -14,26 +14,31 @@ class EmployeeListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
-      leading: GawenAvatar(imageUrl: employee.photoProfile, size: 44),
-      title: Text(employee.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        employee.position?.trim().isNotEmpty == true
-            ? employee.position!
-            : 'Jabatan belum diatur',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: GawenSpacing.sm),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
+        tileColor: GawenColors.border.withOpacity(0.3),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        leading: GawenAvatar(imageUrl: employee.photoProfile, size: 44),
+        title: Text(employee.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle:employee.position?.isNotEmpty == true ? Text(
+          employee.position!,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ) : null,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            EmployeeStatusBadge(status: employee.status),
+            const SizedBox(width: 8),
+            const Icon(CupertinoIcons.chevron_right),
+          ],
+        ),
+        onTap: () => context.push(AppRoutes.employeeDetailPath(employee.id)),
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          EmployeeStatusBadge(status: employee.status),
-          const SizedBox(width: 8),
-          const Icon(CupertinoIcons.chevron_right),
-        ],
-      ),
-      onTap: () => context.push(AppRoutes.employeeDetailPath(employee.id)),
     );
   }
 }

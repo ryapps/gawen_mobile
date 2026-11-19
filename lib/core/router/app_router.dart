@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:frontend/modules/invitation/presentation/pages/accept_invitation_page.dart';
 import 'package:frontend/modules/invitation/presentation/pages/join_organization_page.dart';

@@ -70,6 +70,8 @@ class ScheduleRepository {
     required String employeeId,
     required String shiftId,
     required String workDate,
+    required ScheduleStatus status,
+    String? notes,
   }) => executeApiRequest(() async {
     final response = await _client.post<Map<String, dynamic>>(
       '/api/schedules',
@@ -77,6 +79,8 @@ class ScheduleRepository {
         'employeeId': employeeId,
         'shiftId': shiftId,
         'workDate': workDate,
+        'status': _statusToApi(status),
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
       },
     );
     final data = _data(response, 'Respons pembuatan jadwal tidak valid.');
@@ -87,6 +91,8 @@ class ScheduleRepository {
     required List<String> employeeIds,
     required String shiftId,
     required String workDate,
+    required ScheduleStatus status,
+    String? notes,
   }) => executeApiRequest(() async {
     final response = await _client.post<Map<String, dynamic>>(
       '/api/schedules/bulk',
@@ -94,6 +100,8 @@ class ScheduleRepository {
         'employeeIds': employeeIds,
         'shiftId': shiftId,
         'workDate': workDate,
+        'status': _statusToApi(status),
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
       },
     );
     final data = _data(response, 'Respons pembuatan jadwal tidak valid.');
@@ -105,11 +113,17 @@ class ScheduleRepository {
     String? employeeId,
     String? shiftId,
     String? workDate,
+    ScheduleStatus? status,
+    String? notes,
+    bool notesProvided = false,
   }) => executeApiRequest(() async {
     final fields = <String, dynamic>{
       ...?employeeId == null ? null : {'employeeId': employeeId},
       ...?shiftId == null ? null : {'shiftId': shiftId},
       ...?workDate == null ? null : {'workDate': workDate},
+      ...?status == null ? null : {'status': _statusToApi(status)},
+      if (notesProvided)
+        'notes': notes?.trim().isNotEmpty == true ? notes!.trim() : null,
     };
     if (fields.isEmpty) {
       throw const ApiFailure('Minimal satu perubahan jadwal harus diberikan.');
@@ -239,4 +253,10 @@ class ScheduleRepository {
         .map(ScheduleCapacitySummaryModel.fromJson)
         .toList(growable: false);
   }
+
+  String _statusToApi(ScheduleStatus status) => switch (status) {
+    ScheduleStatus.draft => 'DRAFT',
+    ScheduleStatus.published => 'PUBLISHED',
+    ScheduleStatus.cancelled => 'CANCELLED',
+  };
 }

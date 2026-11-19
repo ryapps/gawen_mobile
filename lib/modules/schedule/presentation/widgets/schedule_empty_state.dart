@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
@@ -8,35 +9,45 @@ class ScheduleEmptyState extends StatelessWidget {
   final VoidCallback onCreate;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(28),
-      child: Column(
-        children: [
-          const Icon(
-            Icons.event_available_outlined,
-            size: 48,
-            color: GawenColors.muted,
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Belum ada jadwal',
-            style: TextStyle(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Buat jadwal untuk menugaskan karyawan ke shift.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: GawenColors.muted),
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: onCreate,
-            icon: const Icon(Icons.add),
-            label: const Text('Buat jadwal'),
-          ),
-        ],
+  Widget build(BuildContext context) => Column(
+    children: [
+      Container(
+        width: 60,
+        height: 60,
+        decoration: BoxDecoration(
+          color: GawenColors.primarySoft,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: const Icon(
+          Icons.event_available_outlined,
+          size: 36,
+          color: GawenColors.primary,
+        ),
       ),
-    ),
+      const SizedBox(height: 12),
+      const Text(
+        'Hari ini masih kosong',
+        style: TextStyle(fontWeight: FontWeight.w800),
+      ),
+      const SizedBox(height: 6),
+      const Text(
+        'Belum ada jadwal untuk tanggal ini. Yuk, atur shift agar tim siap bekerja',
+        textAlign: TextAlign.center,
+        style: TextStyle(color: GawenColors.muted),
+      ),
+      const SizedBox(height: 16),
+      FilledButton.icon(
+        onPressed: onCreate,
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          foregroundColor: GawenColors.primary,
+          side: const BorderSide(color: GawenColors.border),
+          backgroundColor: Colors.white,
+        ),
+        icon: const Icon(CupertinoIcons.add),
+        label: const Text('Buat jadwal pertama'),
+      ),
+    ],
   );
 }

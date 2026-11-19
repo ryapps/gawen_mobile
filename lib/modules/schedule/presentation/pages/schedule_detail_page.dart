@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -116,7 +116,14 @@ class _Content extends StatelessWidget {
                   radius: 20,
                 ),
                 title: Text(schedule.employee.name),
-                subtitle: Text('Assignment: ${schedule.id}'),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Assignment: ${schedule.id}'),
+                    if (schedule.notes?.isNotEmpty == true)
+                      Text('Catatan: ${schedule.notes}'),
+                  ],
+                ),
                 trailing: IconButton(
                   tooltip: 'Hapus jadwal',
                   icon: const Icon(Icons.delete_outline),

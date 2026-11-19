@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:frontend/core/network/api_failure.dart';
 import 'package:frontend/modules/organization/presentation/validators/edit_organization_validator.dart';
@@ -258,13 +258,8 @@ class _EditOrganizationPageState extends State<EditOrganizationPage> {
           : ListView(
               padding: const EdgeInsets.symmetric(
                 horizontal: GawenSpacing.pageHorizontal,
-                vertical: GawenSpacing.pageVertical,
               ),
               children: [
-                ScreenIntro(
-                  title: 'Perbarui informasi perusahaan',
-                  description: 'Perubahan disimpan ke profil perusahaan.',
-                ),
                 if (_error != null) GawenRequestError(message: _error!),
                 Form(key: _formKey, child: _activeStep()),
                 const SizedBox(height: 24),
@@ -277,68 +272,7 @@ class _EditOrganizationPageState extends State<EditOrganizationPage> {
             ),
     );
   }
-
-  Widget _setupHelper(IconData icon, String text) => Padding(
-    padding: const EdgeInsets.only(top: 11),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 15, color: GawenColors.primary),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: GawenColors.muted,
-              fontSize: 10,
-              height: 1.5,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  Widget _identityNote() => Container(
-    margin: const EdgeInsets.only(top: 18),
-    padding: const EdgeInsets.all(13),
-    decoration: BoxDecoration(
-      color: const Color(0xFFEEF5FF),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: const Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(Icons.description_outlined, color: GawenColors.info, size: 20),
-        SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Logo usaha',
-                style: TextStyle(
-                  color: Color(0xFF325D91),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(height: 4),
-              Text(
-                'Tambahkan URL logo yang didukung oleh profil organisasi.',
-                style: TextStyle(
-                  color: Color(0xFF617D9D),
-                  fontSize: 10,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-
+  
   Widget _activeStep() {
     if (!widget.isSetup) {
       return Column(

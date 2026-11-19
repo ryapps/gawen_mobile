@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/theme/app_theme.dart';
 import 'package:frontend/modules/employee/domain/entities/employee_entity.dart';
@@ -8,6 +8,7 @@ import 'package:frontend/modules/schedule/presentation/widgets/create_schedule_s
 import 'package:frontend/modules/schedule/presentation/widgets/schedule_card.dart';
 import 'package:frontend/modules/schedule/presentation/widgets/schedule_date_selector.dart';
 import 'package:frontend/modules/schedule/presentation/widgets/schedule_employee_avatar.dart';
+import 'package:frontend/modules/schedule/presentation/widgets/schedule_empty_state.dart';
 import 'package:frontend/modules/schedule/presentation/widgets/schedule_summary.dart';
 import 'package:frontend/modules/shift/domain/entities/shift_entity.dart';
 
@@ -97,6 +98,23 @@ void main() {
     expect(find.text('Belum terisi'), findsOneWidget);
   });
 
+  testWidgets('empty-state filled button sizes to its content', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: const Scaffold(
+          body: Center(child: ScheduleEmptyState(onCreate: _noop)),
+        ),
+      ),
+    );
+
+    final buttonFinder = find.byWidgetPredicate(
+      (widget) => widget is FilledButton,
+    );
+    final buttonSize = tester.getSize(buttonFinder);
+    expect(buttonSize.width, lessThan(400));
+  });
+
   testWidgets('date selector marks only dates with assigned employees', (
     tester,
   ) async {
@@ -184,6 +202,8 @@ void main() {
       ),
     );
 
+    await tester.tap(find.text('Pilih karyawan'));
+    await tester.pumpAndSettle();
     final tiles = find.byType(CheckboxListTile);
     expect(tester.widget<CheckboxListTile>(tiles.at(0)).onChanged, isNotNull);
     expect(tester.widget<CheckboxListTile>(tiles.at(1)).onChanged, isNotNull);
@@ -191,9 +211,11 @@ void main() {
     await tester.tap(tiles.at(0));
     await tester.pump();
 
-    expect(find.text('1 dipilih dari 1 slot tersedia'), findsOneWidget);
     expect(tester.widget<CheckboxListTile>(tiles.at(0)).value, isTrue);
     expect(tester.widget<CheckboxListTile>(tiles.at(1)).onChanged, isNull);
+    await tester.tap(find.text('Simpan pilihan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ayu'), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNotNull,
@@ -224,16 +246,22 @@ void main() {
     );
 
     expect(find.textContaining('Kapasitas penuh'), findsOneWidget);
-    expect(
-      tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).onChanged,
-      isNull,
-    );
+    expect(find.text('Pilih karyawan'), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNull,
     );
+    await tester.scrollUntilVisible(
+      find.text('Catatan'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Catatan'), findsOneWidget);
+    expect(find.text('Status jadwal'), findsOneWidget);
   });
 }
+
+void _noop() {}
 
 ScheduleCapacitySummary _summary({
   required int filled,

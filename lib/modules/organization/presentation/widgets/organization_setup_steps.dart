@@ -1,7 +1,8 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'dart:io';
 
+import '../../../../core/widgets/gawen_dropdown_menu.dart';
 import '../../../../core/widgets/gawen_text_field.dart';
 import '../../../../core/widgets/gawen_avatar.dart';
 import '../../../../core/widgets/gawen_image.dart';
@@ -416,42 +417,16 @@ class BusinessInformationStep extends StatelessWidget {
         maxLength: 120,
         validator: nameValidator,
       ),
-      Padding(
-        padding: const EdgeInsets.only(top: 17),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(left: 2, bottom: 7),
-              child: Text(
-                'Jenis usaha *',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-              ),
-            ),
-            DropdownMenu<OrganizationBusinessType>(
-              width: MediaQuery.sizeOf(context).width - 48,
-              initialSelection: businessType,
-              inputDecorationTheme: const InputDecorationTheme(
-                contentPadding: EdgeInsets.fromLTRB(12, 12, 12, 12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                ),
-                fillColor: Colors.white,
-                filled: true,
-              ),
-              menuStyle: MenuStyle(
-                backgroundColor: WidgetStateProperty.all(Colors.white),
-              ),
-              hintText: 'Pilih jenis usaha',
-              dropdownMenuEntries: OrganizationBusinessType.values
-                  .map(
-                    (type) => DropdownMenuEntry(value: type, label: type.label),
-                  )
-                  .toList(),
-              onSelected: onBusinessTypeChanged,
-            ),
-          ],
-        ),
+      GawenDropdownMenu<OrganizationBusinessType>(
+        key: ValueKey(businessType),
+        label: 'Jenis usaha *',
+        hintText: 'Pilih jenis usaha',
+        initialSelection: businessType,
+        entries: OrganizationBusinessType.values
+            .map((type) => DropdownMenuEntry(value: type, label: type.label))
+            .toList(),
+        onSelected: onBusinessTypeChanged,
+        validator: businessTypeValidator,
       ),
       GawenTextField(
         controller: description,

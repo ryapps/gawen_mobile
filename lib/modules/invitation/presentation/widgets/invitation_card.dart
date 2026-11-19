@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:frontend/core/theme/app_theme.dart';
 import 'package:frontend/core/widgets/gawen_widgets.dart';
 import 'package:frontend/modules/invitation/domain/entities/invitation_entity.dart';

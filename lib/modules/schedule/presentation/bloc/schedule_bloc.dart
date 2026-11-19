@@ -106,6 +106,8 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
         employeeId: event.employeeId,
         shiftId: event.shiftId,
         workDate: event.workDate,
+        status: event.status,
+        notes: event.notes,
       ),
       'Jadwal berhasil dibuat.',
     );
@@ -122,6 +124,8 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
         employeeIds: event.employeeIds,
         shiftId: event.shiftId,
         workDate: event.workDate,
+        status: event.status,
+        notes: event.notes,
       ),
       'Jadwal berhasil dibuat.',
     );
@@ -139,6 +143,9 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
         employeeId: event.employeeId,
         shiftId: event.shiftId,
         workDate: event.workDate,
+        status: event.status,
+        notes: event.notes,
+        notesProvided: event.notesProvided,
       ),
       'Jadwal berhasil diperbarui.',
     );

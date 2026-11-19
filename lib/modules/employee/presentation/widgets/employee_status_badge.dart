@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/employee_entity.dart';
 import '../../../../core/widgets/gawen_status_badge.dart';

@@ -16,6 +16,7 @@ class ScheduleModel extends ScheduleEntity {
     required super.status,
     required super.employee,
     super.shift,
+    super.notes,
     super.createdAt,
     super.updatedAt,
     super.capacitySummary,
@@ -66,6 +67,7 @@ class ScheduleModel extends ScheduleEntity {
               ...shiftJson!,
               'organizationId': shiftJson['organizationId'] ?? organizationId,
             }),
+      notes: _nullableString(json, 'notes'),
       capacitySummary: capacitySummary == null
           ? null
           : ScheduleCapacitySummaryModel.fromJson(capacitySummary),
@@ -85,6 +87,7 @@ class ScheduleModel extends ScheduleEntity {
     'startsAt': startsAt.toIso8601String(),
     'endsAt': endsAt.toIso8601String(),
     'status': _statusToApi(status),
+    'notes': notes,
     'employee': (employee as ScheduleEmployeeModel).toJson(),
     if (shift != null)
       'shift': {

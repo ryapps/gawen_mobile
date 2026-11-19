@@ -46,3 +46,5 @@ app.*.map.json
 
 *.md
 !README.md
+# Widget Preview related
+.widget_preview/

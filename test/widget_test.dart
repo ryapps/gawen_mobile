@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
@@ -243,7 +243,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Makanan & Minuman'), findsNWidgets(2));
+    expect(find.text('Makanan & Minuman'), findsOneWidget);
   });
 
   test('new password validation uses the shared eight-character rule', () {

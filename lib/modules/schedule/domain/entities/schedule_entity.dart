@@ -35,6 +35,7 @@ class ScheduleEntity {
     required this.status,
     required this.employee,
     this.shift,
+    this.notes,
     this.createdAt,
     this.updatedAt,
     this.capacitySummary,
@@ -52,6 +53,7 @@ class ScheduleEntity {
   final ScheduleStatus status;
   final ScheduleEmployeeEntity employee;
   final ShiftEntity? shift;
+  final String? notes;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final ScheduleCapacitySummary? capacitySummary;

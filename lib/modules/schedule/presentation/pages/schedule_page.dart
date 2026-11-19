@@ -1,10 +1,11 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:frontend/core/theme/app_theme.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_names.dart';
+import '../../../../core/utils/gawen_date_picker.dart';
 import '../../../../core/widgets/gawen_widgets.dart';
 import '../../../../core/widgets/main_navigation.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -65,12 +66,7 @@ class _SchedulePageState extends State<SchedulePage> {
       '${date.day.toString().padLeft(2, '0')}';
 
   Future<void> _selectDate() async {
-    final date = await showDatePicker(
-      context: context,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2035),
-      initialDate: _selectedDate,
-    );
+    final date = await showGawenDatePicker(context, initialDate: _selectedDate);
     if (date == null || !mounted) return;
     setState(() => _selectedDate = date);
     _load();
@@ -339,7 +335,7 @@ class _SchedulePageState extends State<SchedulePage> {
           context,
           message: shifts.isEmpty
               ? 'Buat shift aktif terlebih dahulu.'
-              : 'Belum ada karyawan aktif.',
+              : 'Semua karyawan sudah dijadwalkan pada tanggal ini.',
         );
       }
       return;

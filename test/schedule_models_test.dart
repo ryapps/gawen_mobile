@@ -14,6 +14,7 @@ void main() {
     'startsAt': '2026-11-16T20:00:00.000Z',
     'endsAt': '2026-11-17T04:00:00.000Z',
     'status': 'DRAFT',
+    'notes': 'Tutup kasir setelah shift.',
     'capacitySummary': {
       'shiftId': 'shift-1',
       'workDate': '2026-11-16',
@@ -47,6 +48,7 @@ void main() {
     final schedule = ScheduleModel.fromJson(json);
 
     expect(schedule.status, ScheduleStatus.draft);
+    expect(schedule.notes, 'Tutup kasir setelah shift.');
     expect(schedule.employee.name, 'Ayu');
     expect(schedule.employee.position, 'Kasir');
     expect(schedule.shift?.name, 'Shift Malam');
@@ -64,6 +66,7 @@ void main() {
 
     expect(serialized['workDate'], '2026-11-16');
     expect(serialized['status'], 'DRAFT');
+    expect(serialized['notes'], 'Tutup kasir setelah shift.');
     expect(serialized['employee'], isA<Map<String, dynamic>>());
     expect(serialized['shift'], isA<Map<String, dynamic>>());
   });

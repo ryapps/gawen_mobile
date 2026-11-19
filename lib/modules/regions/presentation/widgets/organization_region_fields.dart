@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/gawen_dropdown_menu.dart';
 import '../../../../core/widgets/gawen_loading.dart';
 import '../../domain/entities/administrative_region.dart';
 import '../bloc/region_bloc.dart';
@@ -37,7 +38,6 @@ class OrganizationRegionFields extends StatelessWidget {
     builder: (context, state) => Column(
       children: [
         _field(
-          context: context,
           label: 'Provinsi',
           hint: _hint(legacyProvinceName),
           selected: province,
@@ -50,7 +50,6 @@ class OrganizationRegionFields extends StatelessWidget {
           onChanged: onProvinceChanged,
         ),
         _field(
-          context: context,
           label: 'Kabupaten/Kota',
           hint: _hint(legacyRegencyName),
           selected: regency,
@@ -66,7 +65,6 @@ class OrganizationRegionFields extends StatelessWidget {
           onChanged: onRegencyChanged,
         ),
         _field(
-          context: context,
           label: 'Kecamatan',
           hint: 'Pilih kecamatan',
           selected: district,
@@ -82,7 +80,6 @@ class OrganizationRegionFields extends StatelessWidget {
           onChanged: onDistrictChanged,
         ),
         _field(
-          context: context,
           label: 'Desa/Kelurahan',
           hint: 'Pilih desa/kelurahan',
           selected: village,
@@ -106,7 +103,6 @@ class OrganizationRegionFields extends StatelessWidget {
       : '$savedName (pilih kembali untuk mengatur kode wilayah)';
 
   Widget _field({
-    required BuildContext context,
     required String label,
     required String hint,
     required AdministrativeRegion? selected,
@@ -120,72 +116,51 @@ class OrganizationRegionFields extends StatelessWidget {
     final hasSelectedOption =
         selected != null && regions.any((region) => region.id == selected.id);
     final isLoading = status == RegionLoadStatus.loading;
-    return Padding(
-      padding: const EdgeInsets.only(top: 17),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 2, bottom: 7),
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-            ),
-          ),
-          DropdownMenu<String>(
-            key: ValueKey('$label:${hasSelectedOption ? selected.id : ''}'),
-            initialSelection: hasSelectedOption ? selected.id : null,
-            enabled: enabled && !isLoading,
-            width: MediaQuery.sizeOf(context).width - 48,
-            trailingIcon: isLoading
-                ? const GawenLoading(centered: false, size: 18, strokeWidth: 2)
-                : const Icon(Icons.arrow_drop_down),
-            inputDecorationTheme: const InputDecorationTheme(
-              contentPadding: EdgeInsets.fromLTRB(12, 12, 12, 12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(8)),
-              ),
-              fillColor: Colors.white,
-              filled: true,
-            ),
-            hintText: hint,
-            dropdownMenuEntries: regions
-                .map(
-                  (region) =>
-                      DropdownMenuEntry(value: region.id, label: region.name),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GawenDropdownMenu<String>(
+          key: ValueKey('$label:${hasSelectedOption ? selected.id : ''}'),
+          label: label,
+          hintText: hint,
+          initialSelection: hasSelectedOption ? selected.id : null,
+          enabled: enabled && !isLoading,
+          trailingIcon: isLoading
+              ? const GawenLoading(centered: false, size: 18, strokeWidth: 2)
+              : const Icon(Icons.arrow_drop_down),
+          entries: regions
+              .map(
+                (region) =>
+                    DropdownMenuEntry(value: region.id, label: region.name),
+              )
+              .toList(),
+          onSelected: enabled && !isLoading
+              ? (id) => onChanged(
+                  id == null
+                      ? null
+                      : regions.firstWhere((region) => region.id == id),
                 )
-                .toList(),
-            onSelected: enabled && !isLoading
-                ? (id) => onChanged(
-                    id == null
-                        ? null
-                        : regions.firstWhere((region) => region.id == id),
-                  )
-                : null,
-          ),
-          if (error != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 12, top: 5),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      error,
-                      style: const TextStyle(
-                        color: GawenColors.error,
-                        fontSize: 11,
-                      ),
+              : null,
+        ),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 12, top: 5),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    error,
+                    style: const TextStyle(
+                      color: GawenColors.error,
+                      fontSize: 11,
                     ),
                   ),
-                  TextButton(
-                    onPressed: onRetry,
-                    child: const Text('Coba lagi'),
-                  ),
-                ],
-              ),
+                ),
+                TextButton(onPressed: onRetry, child: const Text('Coba lagi')),
+              ],
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
