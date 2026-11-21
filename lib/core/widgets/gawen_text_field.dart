@@ -7,7 +7,7 @@ class GawenTextField extends StatefulWidget {
   const GawenTextField({
     super.key,
     required this.controller,
-    required this.label,
+    this.label,
     required this.hint,
     this.icon,
     this.suffixIcon,
@@ -16,6 +16,7 @@ class GawenTextField extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.validator,
+    this.onChanged,
     this.obscureText = false,
     this.textCapitalization = TextCapitalization.none,
     this.maxLength,
@@ -25,7 +26,7 @@ class GawenTextField extends StatefulWidget {
   });
 
   final TextEditingController controller;
-  final String label;
+  final String? label;
   final String hint;
   final IconData? icon;
   final IconData? suffixIcon;
@@ -34,6 +35,7 @@ class GawenTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final String? Function(String?)? validator;
+  final ValueChanged<String>? onChanged;
   final bool obscureText;
   final TextCapitalization textCapitalization;
   final int? maxLength;
@@ -62,15 +64,19 @@ class _GawenTextFieldState extends State<GawenTextField> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        ?widget.label == null
+            ? null
+            :
         Padding(
           padding: const EdgeInsets.only(left: 2, bottom: 7),
-          child: GawenLabel(widget.label),
+          child: GawenLabel(widget.label!),
         ),
         TextFormField(
           controller: widget.controller,
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           validator: widget.validator,
+          onChanged: widget.onChanged,
           obscureText: _obscured,
           textCapitalization: widget.textCapitalization,
           maxLength: widget.maxLength,

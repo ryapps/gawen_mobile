@@ -6,6 +6,7 @@ import '../../../../core/widgets/gawen_widgets.dart';
 import '../bloc/schedule_bloc.dart';
 import '../../../../core/router/route_names.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/utils/gawen_time_formatter.dart';
 import '../../domain/entities/schedule_entity.dart';
 import '../widgets/schedule_employee_avatar.dart';
 
@@ -79,7 +80,8 @@ class _Content extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '${first.startTime} – ${first.endTime}',
+            '${GawenTimeFormatter.format24Hour(first.startTime)} – '
+            '${GawenTimeFormatter.format24Hour(first.endTime)}',
             style: const TextStyle(
               color: GawenColors.primary,
               fontSize: 20,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/gawen_date_picker.dart';
+import '../../../../core/utils/gawen_time_formatter.dart';
 import '../../../../core/widgets/gawen_widgets.dart';
 import '../../../employee/domain/entities/employee_entity.dart';
 import '../../../employee/presentation/bloc/employee_bloc.dart';
@@ -88,7 +89,9 @@ class _EditSchedulePageState extends State<EditSchedulePage> {
                     (shift) => DropdownMenuEntry(
                       value: shift.id,
                       label:
-                          '${shift.name} (${shift.startTime}–${shift.endTime})',
+                          '${shift.name} '
+                          '(${GawenTimeFormatter.format24Hour(shift.startTime)}–'
+                          '${GawenTimeFormatter.format24Hour(shift.endTime)})',
                     ),
                   )
                   .toList(),

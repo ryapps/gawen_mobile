@@ -33,10 +33,8 @@ class CreateSchedulePage extends StatelessWidget {
         .managedEmployees
         .where((employee) => employee.status == EmployeeEmploymentStatus.active)
         .toList(growable: false);
-    final capacitySummaries = context
-        .watch<ScheduleBloc>()
-        .state
-        .capacitySummaries;
+    final scheduleState = context.watch<ScheduleBloc>().state;
+    final capacitySummaries = scheduleState.capacitySummaries;
 
     return BlocListener<ScheduleBloc, ScheduleState>(
       listenWhen: (previous, current) =>
@@ -58,7 +56,10 @@ class CreateSchedulePage extends StatelessWidget {
           leadingWidth: 60,
           height: 60,
         ),
-        padding: const EdgeInsets.symmetric(vertical: 0, horizontal: GawenSpacing.pageHorizontal),
+        padding: const EdgeInsets.symmetric(
+          vertical: 0,
+          horizontal: GawenSpacing.pageHorizontal,
+        ),
         scrollable: false,
         child: shifts.isEmpty || employees.isEmpty
             ? _EmptyCreateState(
@@ -71,6 +72,7 @@ class CreateSchedulePage extends StatelessWidget {
                 selectedDate: selectedDate,
                 initialShiftId: initialShiftId,
                 capacitySummaries: capacitySummaries,
+                schedules: scheduleState.schedules,
               ),
       ),
     );

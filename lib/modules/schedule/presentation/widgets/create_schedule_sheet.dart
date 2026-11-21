@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/date_formatter.dart';
+import '../../../../core/utils/gawen_time_formatter.dart';
 import '../../../../core/utils/gawen_date_picker.dart';
 import '../../../../core/widgets/gawen_dropdown_menu.dart';
 import '../../../../core/widgets/gawen_text.dart';
@@ -10,6 +11,7 @@ import '../../../employee/domain/entities/employee_entity.dart';
 import '../../../shift/domain/entities/shift_entity.dart';
 import '../../domain/entities/schedule_entity.dart';
 import '../bloc/schedule_bloc.dart';
+import 'employee_selection_sheet.dart';
 
 class CreateScheduleSheet extends StatefulWidget {
   const CreateScheduleSheet({
@@ -17,6 +19,7 @@ class CreateScheduleSheet extends StatefulWidget {
     required this.employees,
     required this.selectedDate,
     required this.capacitySummaries,
+    this.schedules = const [],
     this.initialShiftId,
     super.key,
   });
@@ -25,6 +28,7 @@ class CreateScheduleSheet extends StatefulWidget {
   final List<EmployeeEntity> employees;
   final String selectedDate;
   final List<ScheduleCapacitySummary> capacitySummaries;
+  final List<ScheduleEntity> schedules;
   final String? initialShiftId;
 
   @override
@@ -108,17 +112,17 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
               padding: EdgeInsets.symmetric(vertical: 18),
               child: Divider(height: 1),
             ),
-            Row(
-              children: [
-                const Expanded(child: GawenLabel('Karyawan bertugas')),
-              ],
-            ),
+            const GawenLabel('Karyawan bertugas'),
             const SizedBox(height: 8),
             _EmployeePicker(
               selectedEmployees: _selectedEmployees,
               enabled: _shift != null && _remaining > 0,
               onTap: _selectEmployees,
             ),
+            if (_shift != null) ...[
+              const SizedBox(height: 8),
+              _CapacityNotice(summary: _summaryFor(_shift!.id)),
+            ],
             const SizedBox(height: 12),
             GawenDropdownMenu<ScheduleStatus>(
               label: 'Status jadwal',
@@ -199,65 +203,21 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
   }
 
   Future<void> _selectEmployees() async {
-    if (_shift == null || _remaining <= 0) return;
-    final selection = Set<String>.of(_selected);
+    final shift = _shift;
+    if (shift == null || _remaining <= 0) return;
     final confirmed = await showModalBottomSheet<Set<String>>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setSheetState) => SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              12,
-              16,
-              12,
-              MediaQuery.viewInsetsOf(context).bottom + 16,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const GawenSectionTitle('Pilih karyawan'),
-                const SizedBox(height: 4),
-                Text('Maksimal $_remaining karyawan untuk shift ini.'),
-                const SizedBox(height: 8),
-                Flexible(
-                  child: ListView(
-                    shrinkWrap: true,
-                    children: widget.employees.map((employee) {
-                      final isSelected = selection.contains(employee.id);
-                      return CheckboxListTile(
-                        value: isSelected,
-                        title: Text(employee.name),
-                        subtitle: employee.position == null
-                            ? null
-                            : Text(employee.position!),
-                        onChanged: !isSelected && selection.length >= _remaining
-                            ? null
-                            : (checked) {
-                                setSheetState(() {
-                                  if (checked == true) {
-                                    selection.add(employee.id);
-                                  } else {
-                                    selection.remove(employee.id);
-                                  }
-                                });
-                              },
-                      );
-                    }).toList(),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () =>
-                        Navigator.of(context).pop(Set<String>.of(selection)),
-                    child: const Text('Simpan pilihan'),
-                  ),
-                ),
-              ],
-            ),
-          ),
+      backgroundColor: Colors.transparent,
+      builder: (context) => FractionallySizedBox(
+        heightFactor: 0.96,
+        child: EmployeeSelectionSheet(
+          employees: widget.employees,
+          schedules: widget.schedules,
+          selectedIds: _selected,
+          shift: shift,
+          workDate: _workDate,
+          maxSelection: _remaining,
         ),
       ),
     );
@@ -381,7 +341,7 @@ class _TimeValueField extends StatelessWidget {
             suffixIcon: Icon(Icons.schedule_outlined, size: 18),
           ),
           child: Text(
-            value == null ? '--:--' : _formatTime(value!),
+            GawenTimeFormatter.format24Hour(value),
             style: GawenTextStyles.body,
           ),
         ),
@@ -422,6 +382,27 @@ class _DurationNotice extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _CapacityNotice extends StatelessWidget {
+  const _CapacityNotice({required this.summary});
+
+  final ScheduleCapacitySummary? summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = summary;
+    final message = value == null
+        ? 'Memuat informasi kapasitas shift...'
+        : value.isFull
+        ? 'Kapasitas penuh · ${value.filled} dari ${value.capacity} karyawan'
+        : '${value.remaining} slot tersedia · '
+              '${value.filled} dari ${value.capacity} karyawan';
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(message, style: GawenTextStyles.caption),
+    );
+  }
 }
 
 class _EmployeePicker extends StatelessWidget {
@@ -518,12 +499,4 @@ class _EmployeeChip extends StatelessWidget {
       ),
     ),
   );
-}
-
-String _formatTime(String value) {
-  final parts = value.split(':');
-  final hour = int.parse(parts[0]);
-  final minute = parts[1];
-  final hour12 = hour % 12 == 0 ? 12 : hour % 12;
-  return '$hour12:$minute ${hour < 12 ? 'AM' : 'PM'}';
 }

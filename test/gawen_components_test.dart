@@ -72,6 +72,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('text field exposes text changes', (tester) async {
+    String? changedValue;
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: GawenTextField(
+            controller: controller,
+            hint: 'Nama',
+            onChanged: (value) => changedValue = value,
+          ),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextFormField), 'Karyawan');
+
+    expect(changedValue, 'Karyawan');
+  });
+
   testWidgets('avatar without an image shows the default icon', (tester) async {
     await tester.pumpWidget(
       MaterialApp(home: Scaffold(body: GawenAvatar(imageUrl: null, size: 48))),

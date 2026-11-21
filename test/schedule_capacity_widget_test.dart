@@ -204,22 +204,60 @@ void main() {
 
     await tester.tap(find.text('Pilih karyawan'));
     await tester.pumpAndSettle();
-    final tiles = find.byType(CheckboxListTile);
-    expect(tester.widget<CheckboxListTile>(tiles.at(0)).onChanged, isNotNull);
-    expect(tester.widget<CheckboxListTile>(tiles.at(1)).onChanged, isNotNull);
-
-    await tester.tap(tiles.at(0));
+    expect(find.text('Anggota tim'), findsOneWidget);
+    expect(find.text('0 dipilih'), findsOneWidget);
+    await tester.tap(find.text('Ayu'));
     await tester.pump();
 
-    expect(tester.widget<CheckboxListTile>(tiles.at(0)).value, isTrue);
-    expect(tester.widget<CheckboxListTile>(tiles.at(1)).onChanged, isNull);
-    await tester.tap(find.text('Simpan pilihan'));
+    expect(find.text('1 dipilih'), findsOneWidget);
+    await tester.tap(find.text('Konfirmasi penugasan'));
     await tester.pumpAndSettle();
     expect(find.text('Ayu'), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNotNull,
     );
+  });
+
+  testWidgets('employee with an overlapping schedule cannot be assigned', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CreateScheduleSheet(
+            shifts: const [shift],
+            employees: const [
+              EmployeeEntity(
+                id: 'employee-1',
+                name: 'Ayu',
+                status: EmployeeEmploymentStatus.active,
+              ),
+              EmployeeEntity(
+                id: 'employee-2',
+                name: 'Budi',
+                status: EmployeeEmploymentStatus.active,
+              ),
+            ],
+            schedules: [_schedule()],
+            selectedDate: '2026-11-17',
+            initialShiftId: shift.id,
+            capacitySummaries: [_summary(filled: 0, capacity: 3)],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Pilih karyawan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jadwal bentrok'), findsOneWidget);
+    await tester.tap(find.text('Ayu'));
+    await tester.pump();
+    expect(find.text('0 dipilih'), findsOneWidget);
+
+    await tester.tap(find.text('Budi'));
+    await tester.pump();
+    expect(find.text('1 dipilih'), findsOneWidget);
   });
 
   testWidgets('full shift disables employee selection and submit', (

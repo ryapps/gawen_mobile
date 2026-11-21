@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/gawen_time_formatter.dart';
 import '../../../shift/domain/entities/shift_entity.dart';
 import '../../domain/entities/schedule_entity.dart';
 import 'schedule_employee_avatar.dart';
@@ -29,8 +30,11 @@ class ScheduleCard extends StatelessWidget {
     final assignedCount = capacitySummary?.filled;
     final capacity = capacitySummary?.capacity ?? selectedShift?.capacity;
     final isComplete = capacitySummary?.isFull ?? false;
-    final startTime = first?.startTime ?? selectedShift?.startTime ?? '--:--';
-    final endTime = first?.endTime ?? selectedShift?.endTime ?? '--:--';
+    final rawStartTime = first?.startTime ?? selectedShift?.startTime;
+    final startTime = GawenTimeFormatter.format24Hour(rawStartTime);
+    final endTime = GawenTimeFormatter.format24Hour(
+      first?.endTime ?? selectedShift?.endTime,
+    );
     final durationMinutes =
         first?.durationMinutes ?? selectedShift?.durationMinutes ?? 0;
     final shiftName = selectedShift?.name ?? 'Shift';
@@ -56,12 +60,12 @@ class ScheduleCard extends StatelessWidget {
                     width: 52,
                     height: 52,
                     decoration: BoxDecoration(
-                      color: _shiftColor(startTime),
+                      color: _shiftColor(rawStartTime ?? '--:--'),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Icon(
-                      _shiftIcon(startTime),
-                      color: _shiftIconColor(startTime),
+                      _shiftIcon(rawStartTime ?? '--:--'),
+                      color: _shiftIconColor(rawStartTime ?? '--:--'),
                       size: 28,
                     ),
                   ),
@@ -192,7 +196,7 @@ class ScheduleCard extends StatelessWidget {
                   ),
                 ],
               ),
-        
+
               const Divider(height: 24),
               Row(
                 children: [
