@@ -190,6 +190,7 @@ class MorePage extends StatelessWidget {
             subtitle: 'Log out dari aplikasi',
             onTap: () => _confirmLogout(context),
           ),
+          SizedBox(height: 20),
         ],
       ),
     );
