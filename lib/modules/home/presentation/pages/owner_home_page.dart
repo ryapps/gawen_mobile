@@ -209,7 +209,8 @@ class _PendingSummary extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => GawenCard(
+    padding: EdgeInsets.zero,
     child: ListTile(
       leading: const CircleAvatar(
         backgroundColor: Color(0xFFFFF5E4),

@@ -59,6 +59,7 @@ Future<DateTime?> showGawenDatePicker(
             decoration: TextDecoration.none,
             fontSize: 14,
             fontFamily: 'Inter',
+            fontWeight: FontWeight.w400,
           ),
         ),
       ),

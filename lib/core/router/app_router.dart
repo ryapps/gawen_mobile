@@ -27,9 +27,8 @@ import '../../modules/employee/presentation/pages/edit_employee_page.dart';
 import '../../modules/more/presentation/pages/more_page.dart';
 import '../../modules/home/presentation/pages/permission_page.dart';
 import '../../modules/schedule/presentation/pages/schedule_page.dart';
-import '../../modules/schedule/presentation/pages/create_schedule_page.dart';
+import '../../modules/schedule/presentation/pages/manage_schedule_page.dart';
 import '../../modules/schedule/presentation/pages/schedule_detail_page.dart';
-import '../../modules/schedule/presentation/pages/edit_schedule_page.dart';
 import '../../modules/schedule/domain/entities/schedule_entity.dart';
 import '../../modules/shift/presentation/pages/shift_form_page.dart';
 import '../../modules/shift/presentation/pages/shifts_page.dart';
@@ -219,222 +218,246 @@ bool _isShiftPath(String location) {
       segments[1] == 'shifts';
 }
 
-GoRouter createAppRouter(AuthBloc authBloc, AuthRouterRefresh refresh) =>
-    GoRouter(
-      initialLocation: AppRoutes.splash,
-      refreshListenable: refresh,
-      redirect: (context, state) => resolveAuthRedirect(
-        location: state.uri.path,
-        auth: authBloc.state,
-        returnTo: state.uri.queryParameters['from'],
-        preserveInvitationLogin: state.extra is InvitationLoginIntent,
+GoRouter createAppRouter(
+  AuthBloc authBloc,
+  AuthRouterRefresh refresh,
+) => GoRouter(
+  initialLocation: AppRoutes.splash,
+  refreshListenable: refresh,
+  redirect: (context, state) => resolveAuthRedirect(
+    location: state.uri.path,
+    auth: authBloc.state,
+    returnTo: state.uri.queryParameters['from'],
+    preserveInvitationLogin: state.extra is InvitationLoginIntent,
+  ),
+  routes: [
+    GoRoute(
+      path: AppRoutes.splash,
+      name: 'splash',
+      builder: (context, state) => const SplashPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.onboarding,
+      name: 'onboarding',
+      builder: (context, state) => const OnboardingPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.welcome,
+      name: 'welcome',
+      builder: (context, state) => const WelcomePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.login,
+      name: 'login',
+      builder: (context, state) {
+        final extra = state.extra;
+        return LoginPage(
+          returnTo: state.uri.queryParameters['from'],
+          invitationToken: extra is InvitationLoginIntent
+              ? extra.token
+              : extra is String
+              ? extra
+              : null,
+          initialMode: extra == LoginMode.owner
+              ? LoginMode.owner
+              : LoginMode.employee,
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.ownerRegistration,
+      name: 'owner-registration',
+      builder: (context, state) => RegistrationPage(
+        isOwner: true,
+        invitationToken: state.extra is InvitationLoginIntent
+            ? (state.extra! as InvitationLoginIntent).token
+            : null,
       ),
-      routes: [
-        GoRoute(
-          path: AppRoutes.splash,
-          name: 'splash',
-          builder: (context, state) => const SplashPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.onboarding,
-          name: 'onboarding',
-          builder: (context, state) => const OnboardingPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.welcome,
-          name: 'welcome',
-          builder: (context, state) => const WelcomePage(),
-        ),
-        GoRoute(
-          path: AppRoutes.login,
-          name: 'login',
-          builder: (context, state) {
-            final extra = state.extra;
-            return LoginPage(
-              returnTo: state.uri.queryParameters['from'],
-              invitationToken: extra is InvitationLoginIntent
-                  ? extra.token
-                  : extra is String
-                  ? extra
-                  : null,
-              initialMode: extra == LoginMode.owner
-                  ? LoginMode.owner
-                  : LoginMode.employee,
-            );
-          },
-        ),
-        GoRoute(
-          path: AppRoutes.ownerRegistration,
-          name: 'owner-registration',
-          builder: (context, state) => RegistrationPage(
-            isOwner: true,
-            invitationToken: state.extra is InvitationLoginIntent
-                ? (state.extra! as InvitationLoginIntent).token
-                : null,
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.employeeRegistration,
-          name: 'employee-registration',
-          builder: (context, state) => RegistrationPage(
-            isOwner: false,
-            invitationToken: state.extra is InvitationLoginIntent
-                ? (state.extra! as InvitationLoginIntent).token
-                : null,
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.home,
-          name: 'home',
-          builder: (context, state) => const HomePage(),
-        ),
-        GoRoute(
-          path: AppRoutes.join,
-          name: 'join',
-          builder: (context, state) => const JoinOrganizationPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.requests,
-          name: 'requests',
-          builder: (context, state) => const JoinRequestsPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.pending,
-          name: 'pending',
-          builder: (context, state) => const PendingApprovalPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.invitation,
-          name: 'invitation',
-          builder: (context, state) => AcceptInvitationPage(
-            initialToken: state.extra is String ? state.extra as String : null,
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.employees,
-          name: 'employees',
-          builder: (context, state) => const EmployeesPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.ownerJoinRequests,
-          name: 'owner-join-requests',
-          builder: (context, state) => const OwnerJoinRequestsPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.ownerJoinRequestDetail,
-          name: 'owner-join-request-detail',
-          builder: (context, state) => OwnerJoinRequestDetailPage(
-            requestId: state.pathParameters['requestId']!,
-            initialRequest: state.extra is JoinRequestEntity
-                ? state.extra! as JoinRequestEntity
-                : null,
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.inviteEmployee,
-          name: 'invite-employee',
-          builder: (context, state) => const InviteEmployeePage(),
-        ),
-        GoRoute(
-          path: AppRoutes.employeeEdit,
-          name: 'employee-edit',
-          builder: (context, state) =>
-              EditEmployeePage(employeeId: state.pathParameters['employeeId']!),
-        ),
-        GoRoute(
-          path: AppRoutes.employeeDetail,
-          name: 'employee-detail',
-          builder: (context, state) => EmployeeDetailPage(
-            employeeId: state.pathParameters['employeeId']!,
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.organizationSetup,
-          name: 'organization-setup',
-          builder: (context, state) =>
-              const EditOrganizationPage(isSetup: true),
-        ),
-        GoRoute(
-          path: AppRoutes.editOrganization,
-          name: 'edit-organization',
-          builder: (context, state) => const EditOrganizationPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.schedule,
-          name: 'schedule',
-          builder: (context, state) => const SchedulePage(),
-        ),
-        GoRoute(
-          path: AppRoutes.scheduleCreate,
-          name: 'schedule-create',
-          builder: (context, state) => CreateSchedulePage(
-            selectedDate:
-                state.uri.queryParameters['date'] ??
-                DateTime.now().toIso8601String().substring(0, 10),
-            initialShiftId: state.uri.queryParameters['shiftId'],
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.scheduleEdit,
-          name: 'schedule-edit',
-          builder: (context, state) =>
-              EditSchedulePage(schedule: state.extra as ScheduleEntity),
-        ),
-        GoRoute(
-          path: AppRoutes.shifts,
-          name: 'shifts',
-          builder: (context, state) => const ShiftsPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.shiftCreate,
-          name: 'shift-create',
-          builder: (context, state) => ShiftFormPage(
-            organizationId: context.read<AuthBloc>().state.organizationId!,
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.shiftEdit,
-          name: 'shift-edit',
-          builder: (context, state) => ShiftFormPage(
-            organizationId: context.read<AuthBloc>().state.organizationId!,
-            shift: state.extra as ShiftEntity,
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.scheduleDetail,
-          name: 'schedule-detail',
-          builder: (context, state) => ScheduleDetailPage(
-            assignmentId: state.pathParameters['assignmentId']!,
-            group: state.extra as List<ScheduleEntity>?,
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.more,
-          name: 'more',
-          builder: (context, state) => const MorePage(),
-        ),
-        GoRoute(
-          path: AppRoutes.editProfile,
-          name: 'edit-profile',
-          builder: (context, state) => const EditProfilePage(),
-        ),
-        GoRoute(
-          path: AppRoutes.team,
-          name: 'team',
-          builder: (context, state) => const PermissionPage(),
-        ),
-        GoRoute(
-          path: AppRoutes.permission,
-          name: 'permission',
-          builder: (context, state) => const PermissionPage(),
-        ),
-      ],
-      errorBuilder: (context, state) => RouteNotFoundPage(
-        onReturn: () => authBloc.state.hasVerifiedSession
-            ? _landingPath(authBloc.state)
-            : AppRoutes.welcome,
+    ),
+    GoRoute(
+      path: AppRoutes.employeeRegistration,
+      name: 'employee-registration',
+      builder: (context, state) => RegistrationPage(
+        isOwner: false,
+        invitationToken: state.extra is InvitationLoginIntent
+            ? (state.extra! as InvitationLoginIntent).token
+            : null,
       ),
-    );
+    ),
+    GoRoute(
+      path: AppRoutes.home,
+      name: 'home',
+      builder: (context, state) => const HomePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.join,
+      name: 'join',
+      builder: (context, state) => const JoinOrganizationPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.requests,
+      name: 'requests',
+      builder: (context, state) => const JoinRequestsPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.pending,
+      name: 'pending',
+      builder: (context, state) => const PendingApprovalPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.invitation,
+      name: 'invitation',
+      builder: (context, state) => AcceptInvitationPage(
+        initialToken: state.extra is String ? state.extra as String : null,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.employees,
+      name: 'employees',
+      builder: (context, state) => const EmployeesPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.ownerJoinRequests,
+      name: 'owner-join-requests',
+      builder: (context, state) => const OwnerJoinRequestsPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.ownerJoinRequestDetail,
+      name: 'owner-join-request-detail',
+      builder: (context, state) => OwnerJoinRequestDetailPage(
+        requestId: state.pathParameters['requestId']!,
+        initialRequest: state.extra is JoinRequestEntity
+            ? state.extra! as JoinRequestEntity
+            : null,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.inviteEmployee,
+      name: 'invite-employee',
+      builder: (context, state) => const InviteEmployeePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.employeeEdit,
+      name: 'employee-edit',
+      builder: (context, state) =>
+          EditEmployeePage(employeeId: state.pathParameters['employeeId']!),
+    ),
+    GoRoute(
+      path: AppRoutes.employeeDetail,
+      name: 'employee-detail',
+      builder: (context, state) =>
+          EmployeeDetailPage(employeeId: state.pathParameters['employeeId']!),
+    ),
+    GoRoute(
+      path: AppRoutes.organizationSetup,
+      name: 'organization-setup',
+      builder: (context, state) => const EditOrganizationPage(isSetup: true),
+    ),
+    GoRoute(
+      path: AppRoutes.editOrganization,
+      name: 'edit-organization',
+      builder: (context, state) => const EditOrganizationPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.schedule,
+      name: 'schedule',
+      builder: (context, state) => const SchedulePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.scheduleCreate,
+      name: 'schedule-create',
+      builder: (context, state) => ManageSchedulePage(
+        selectedDate:
+            state.uri.queryParameters['date'] ??
+            DateTime.now().toIso8601String().substring(0, 10),
+        initialShiftId: state.uri.queryParameters['shiftId'],
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.scheduleManage,
+      name: 'schedule-manage',
+      builder: (context, state) => ManageSchedulePage(
+        selectedDate:
+            state.uri.queryParameters['date'] ??
+            DateTime.now().toIso8601String().substring(0, 10),
+        initialShiftId: state.uri.queryParameters['shiftId'],
+        editingSchedules: switch (state.extra) {
+          final List<ScheduleEntity> schedules => schedules,
+          final ScheduleEntity schedule => [schedule],
+          _ => const [],
+        },
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.scheduleEdit,
+      name: 'schedule-edit',
+      builder: (context, state) {
+        final extra = state.extra;
+        final schedules = extra is List<ScheduleEntity>
+            ? extra
+            : [extra as ScheduleEntity];
+        final schedule = schedules.first;
+        return ManageSchedulePage(
+          selectedDate: schedule.workDate.toIso8601String().substring(0, 10),
+          editingSchedules: schedules,
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.shifts,
+      name: 'shifts',
+      builder: (context, state) => const ShiftsPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.shiftCreate,
+      name: 'shift-create',
+      builder: (context, state) => ShiftFormPage(
+        organizationId: context.read<AuthBloc>().state.organizationId!,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.shiftEdit,
+      name: 'shift-edit',
+      builder: (context, state) => ShiftFormPage(
+        organizationId: context.read<AuthBloc>().state.organizationId!,
+        shift: state.extra as ShiftEntity,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.scheduleDetail,
+      name: 'schedule-detail',
+      builder: (context, state) => ScheduleDetailPage(
+        assignmentId: state.pathParameters['assignmentId']!,
+        group: state.extra as List<ScheduleEntity>?,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.more,
+      name: 'more',
+      builder: (context, state) => const MorePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.editProfile,
+      name: 'edit-profile',
+      builder: (context, state) => const EditProfilePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.team,
+      name: 'team',
+      builder: (context, state) => const PermissionPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.permission,
+      name: 'permission',
+      builder: (context, state) => const PermissionPage(),
+    ),
+  ],
+  errorBuilder: (context, state) => RouteNotFoundPage(
+    onReturn: () => authBloc.state.hasVerifiedSession
+        ? _landingPath(authBloc.state)
+        : AppRoutes.welcome,
+  ),
+);
 
 class RouteNotFoundPage extends StatelessWidget {
   const RouteNotFoundPage({super.key, required this.onReturn});

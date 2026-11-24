@@ -2,7 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:frontend/core/router/route_names.dart';
 import 'package:frontend/core/theme/app_theme.dart';
-import 'package:frontend/core/widgets/gawen_avatar.dart';
+import 'package:frontend/core/widgets/gawen_card.dart';
+import 'package:frontend/core/widgets/gawen_employee_avatar.dart';
 import 'package:frontend/modules/employee/domain/entities/employee_entity.dart';
 import 'package:frontend/modules/employee/presentation/widgets/employee_status_badge.dart';
 import 'package:go_router/go_router.dart';
@@ -14,21 +15,30 @@ class EmployeeListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: GawenSpacing.sm),
+    return GawenCard(
+      margin: const EdgeInsets.only(bottom: GawenSpacing.sm),
+      padding: EdgeInsets.zero,
+      onTap: () => context.push(AppRoutes.employeeDetailPath(employee.id)),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
-        tileColor: GawenColors.border.withOpacity(0.3),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+        leading: GawenEmployeeAvatar(
+          employeeId: employee.id,
+          name: employee.name,
+          imageUrl: employee.photoProfile,
+          size: 44,
         ),
-        leading: GawenAvatar(imageUrl: employee.photoProfile, size: 44),
-        title: Text(employee.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle:employee.position?.isNotEmpty == true ? Text(
-          employee.position!,
+        title: Text(
+          employee.name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-        ) : null,
+        ),
+        subtitle: employee.position?.isNotEmpty == true
+            ? Text(
+                employee.position!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              )
+            : null,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -37,7 +47,6 @@ class EmployeeListTile extends StatelessWidget {
             const Icon(CupertinoIcons.chevron_right),
           ],
         ),
-        onTap: () => context.push(AppRoutes.employeeDetailPath(employee.id)),
       ),
     );
   }

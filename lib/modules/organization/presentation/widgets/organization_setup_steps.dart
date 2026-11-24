@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'dart:io';
 
 import '../../../../core/widgets/gawen_dropdown_menu.dart';
@@ -7,6 +8,7 @@ import '../../../../core/widgets/gawen_text_field.dart';
 import '../../../../core/widgets/gawen_avatar.dart';
 import '../../../../core/widgets/gawen_image.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/gawen_card.dart';
 import '../../domain/entities/organization_business_type.dart';
 import '../../../regions/domain/entities/administrative_region.dart';
 import '../../../regions/presentation/widgets/organization_region_fields.dart';
@@ -576,14 +578,8 @@ class BusinessIdentityStep extends StatelessWidget {
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
         ),
-        Container(
-          width: double.infinity,
+        GawenCard(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: GawenColors.border),
-            borderRadius: BorderRadius.circular(14),
-          ),
           child: Column(
             children: [
               Container(

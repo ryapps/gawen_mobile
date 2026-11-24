@@ -13,12 +13,14 @@ import '../../domain/entities/schedule_entity.dart';
 import '../bloc/schedule_bloc.dart';
 import 'employee_selection_sheet.dart';
 
-class CreateScheduleSheet extends StatefulWidget {
-  const CreateScheduleSheet({
+class ScheduleForm extends StatefulWidget {
+  const ScheduleForm({
     required this.shifts,
     required this.employees,
     required this.selectedDate,
     required this.capacitySummaries,
+    this.editingSchedules = const [],
+    this.schedule,
     this.schedules = const [],
     this.initialShiftId,
     super.key,
@@ -28,26 +30,51 @@ class CreateScheduleSheet extends StatefulWidget {
   final List<EmployeeEntity> employees;
   final String selectedDate;
   final List<ScheduleCapacitySummary> capacitySummaries;
+  final List<ScheduleEntity> editingSchedules;
+  final ScheduleEntity? schedule;
   final List<ScheduleEntity> schedules;
   final String? initialShiftId;
 
   @override
-  State<CreateScheduleSheet> createState() => _CreateScheduleSheetState();
+  State<ScheduleForm> createState() => _ScheduleFormState();
 }
 
-class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
+class _ScheduleFormState extends State<ScheduleForm> {
   ShiftEntity? _shift;
   late DateTime _workDate;
-  ScheduleStatus _status = ScheduleStatus.draft;
+  late ScheduleStatus _status;
   final _selected = <String>{};
-  final _notesController = TextEditingController();
+  late final TextEditingController _notesController;
+
+  List<ScheduleEntity> get _editingSchedules => widget.editingSchedules.isNotEmpty
+      ? widget.editingSchedules
+      : widget.schedule == null
+      ? const []
+      : [widget.schedule!];
+
+  ScheduleEntity? get _schedule =>
+      _editingSchedules.isEmpty ? null : _editingSchedules.first;
+
+  bool get _isEditing => _editingSchedules.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
-    _workDate = DateTime.parse(widget.selectedDate);
+    final schedule = _schedule;
+    _workDate = schedule == null
+        ? DateTime.parse(widget.selectedDate)
+        : DateTime(
+            schedule.workDate.year,
+            schedule.workDate.month,
+            schedule.workDate.day,
+          );
+    _status = schedule?.status ?? ScheduleStatus.draft;
+    _notesController = TextEditingController(text: schedule?.notes ?? '');
+    _selected.addAll(
+      _editingSchedules.map((assignment) => assignment.employeeId),
+    );
     for (final shift in widget.shifts) {
-      if (shift.id == widget.initialShiftId) {
+      if (shift.id == (schedule?.shiftId ?? widget.initialShiftId)) {
         _shift = shift;
         break;
       }
@@ -81,7 +108,7 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
                   .toList(),
               onSelected: (value) => setState(() {
                 _shift = value;
-                _selected.clear();
+                if (!_isEditing) _selected.clear();
               }),
             ),
             const SizedBox(height: 4),
@@ -116,7 +143,9 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
             const SizedBox(height: 8),
             _EmployeePicker(
               selectedEmployees: _selectedEmployees,
-              enabled: _shift != null && _remaining > 0,
+              enabled:
+                  _shift != null &&
+                  (_isEditing ? _editSelectionLimit > 0 : _remaining > 0),
               onTap: _selectEmployees,
             ),
             if (_shift != null) ...[
@@ -169,12 +198,12 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
           width: double.infinity,
           child: FilledButton(
             onPressed: _canSubmit ? _submit : null,
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.check_rounded),
-                SizedBox(width: 8),
-                Text('Simpan jadwal'),
+                const Icon(Icons.check_rounded),
+                const SizedBox(width: 8),
+                Text(_isEditing ? 'Simpan perubahan' : 'Simpan jadwal'),
               ],
             ),
           ),
@@ -184,7 +213,10 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
   );
 
   bool get _canSubmit =>
-      _shift != null && _selected.isNotEmpty && _summaryFor(_shift!.id) != null;
+      _shift != null &&
+      (_isEditing
+          ? _selected.isNotEmpty
+          : _selected.isNotEmpty && _summaryFor(_shift!.id) != null);
 
   List<EmployeeEntity> get _selectedEmployees => widget.employees
       .where((employee) => _selected.contains(employee.id))
@@ -197,14 +229,17 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
     if (date != null && mounted) {
       setState(() {
         _workDate = DateTime(date.year, date.month, date.day);
-        _selected.clear();
+        if (!_isEditing) _selected.clear();
       });
     }
   }
 
   Future<void> _selectEmployees() async {
     final shift = _shift;
-    if (shift == null || _remaining <= 0) return;
+    if (shift == null ||
+        (_isEditing ? _editSelectionLimit <= 0 : _remaining <= 0)) {
+      return;
+    }
     final confirmed = await showModalBottomSheet<Set<String>>(
       context: context,
       isScrollControlled: true,
@@ -217,7 +252,10 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
           selectedIds: _selected,
           shift: shift,
           workDate: _workDate,
-          maxSelection: _remaining,
+          maxSelection: _isEditing ? _editSelectionLimit : _remaining,
+          excludedAssignmentIds: _editingSchedules
+              .map((assignment) => assignment.id)
+              .toSet(),
         ),
       ),
     );
@@ -234,6 +272,22 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
     final notes = _notesController.text.trim();
     final bloc = context.read<ScheduleBloc>();
     final workDate = GawenDateFormatter.apiDate(_workDate);
+    final schedule = _schedule;
+    if (schedule != null) {
+      bloc.add(
+        ScheduleBulkUpdateRequested(
+          assignmentIds: _editingSchedules
+              .map((assignment) => assignment.id)
+              .toList(growable: false),
+          employeeIds: _selected.toList(growable: false),
+          shiftId: _shift!.id,
+          workDate: workDate,
+          status: _status,
+          notes: notes.isEmpty ? null : notes,
+        ),
+      );
+      return;
+    }
     if (_selected.length == 1) {
       bloc.add(
         ScheduleCreateRequested(
@@ -264,13 +318,47 @@ class _CreateScheduleSheetState extends State<CreateScheduleSheet> {
         return summary;
       }
     }
+    final existingSummary = _schedule?.capacitySummary;
+    if (existingSummary?.shiftId == shiftId &&
+        existingSummary?.workDate == workDate) {
+      return existingSummary;
+    }
     return null;
+  }
+
+  int get _editSelectionLimit {
+    final shift = _shift;
+    if (shift == null) return 0;
+    final summary = _summaryFor(shift.id);
+    final workDate = GawenDateFormatter.apiDate(_workDate);
+    final editingIds = _editingSchedules.map((assignment) => assignment.id).toSet();
+    final groupSize = _editingSchedules
+        .where(
+          (assignment) =>
+              assignment.shiftId == shift.id &&
+              GawenDateFormatter.apiDate(assignment.workDate) == workDate,
+        )
+        .length;
+    final filledOutsideGroup = widget.schedules
+        .where(
+          (assignment) =>
+              assignment.shiftId == shift.id &&
+              GawenDateFormatter.apiDate(assignment.workDate) == workDate &&
+              !editingIds.contains(assignment.id),
+        )
+        .length;
+    final availableSlots = summary != null
+        ? summary.remaining + groupSize
+        : shift.capacity - filledOutsideGroup;
+    return availableSlots > _selected.length
+        ? availableSlots
+        : _selected.length;
   }
 }
 
 String _statusLabel(ScheduleStatus status) => switch (status) {
-  ScheduleStatus.draft => 'Draf — belum diterbitkan',
-  ScheduleStatus.published => 'Terbit',
+  ScheduleStatus.draft => 'Draf',
+  ScheduleStatus.published => 'Publish',
   ScheduleStatus.cancelled => 'Dibatalkan',
 };
 

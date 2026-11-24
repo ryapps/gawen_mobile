@@ -1,10 +1,15 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/theme/app_theme.dart';
 import 'package:frontend/modules/employee/domain/entities/employee_entity.dart';
 import 'package:frontend/modules/schedule/domain/entities/schedule_employee_entity.dart';
 import 'package:frontend/modules/schedule/domain/entities/schedule_entity.dart';
-import 'package:frontend/modules/schedule/presentation/widgets/create_schedule_sheet.dart';
+import 'package:frontend/modules/schedule/data/schedule_repository.dart';
+import 'package:frontend/modules/schedule/presentation/bloc/schedule_bloc.dart';
+import 'package:frontend/modules/schedule/presentation/widgets/schedule_form.dart';
+import 'package:frontend/modules/schedule/presentation/widgets/employee_selection_sheet.dart';
 import 'package:frontend/modules/schedule/presentation/widgets/schedule_card.dart';
 import 'package:frontend/modules/schedule/presentation/widgets/schedule_date_selector.dart';
 import 'package:frontend/modules/schedule/presentation/widgets/schedule_employee_avatar.dart';
@@ -180,7 +185,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: CreateScheduleSheet(
+          body: ScheduleForm(
             shifts: const [shift],
             employees: const [
               EmployeeEntity(
@@ -206,11 +211,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Anggota tim'), findsOneWidget);
     expect(find.text('0 dipilih'), findsOneWidget);
-    await tester.tap(find.text('Ayu'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(EmployeeSelectionSheet),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Text && widget.data == 'Ayu' && widget.style?.fontSize == 13,
+        ),
+      ),
+    );
     await tester.pump();
 
     expect(find.text('1 dipilih'), findsOneWidget);
-    await tester.tap(find.text('Konfirmasi penugasan'));
+    await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
     expect(find.text('Ayu'), findsOneWidget);
     expect(
@@ -225,7 +238,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: CreateScheduleSheet(
+          body: ScheduleForm(
             shifts: const [shift],
             employees: const [
               EmployeeEntity(
@@ -266,7 +279,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: CreateScheduleSheet(
+          body: ScheduleForm(
             shifts: const [shift],
             employees: const [
               EmployeeEntity(
@@ -297,6 +310,145 @@ void main() {
     expect(find.text('Catatan'), findsOneWidget);
     expect(find.text('Status jadwal'), findsOneWidget);
   });
+
+  testWidgets('edit mode preloads the assignment and sends a bulk update', (
+    tester,
+  ) async {
+    RequestOptions? request;
+    final client = Dio(BaseOptions(baseUrl: 'https://api.example.test'));
+    client.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          request = options;
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              statusCode: 200,
+              data: {
+                'status': 'ok',
+                'data': {
+                  'schedules': [_scheduleJson()],
+                },
+              },
+            ),
+          );
+        },
+      ),
+    );
+    final schedule = _schedule(notes: 'Catatan awal');
+
+    await tester.pumpWidget(
+      BlocProvider(
+        create: (_) => ScheduleBloc(ScheduleRepository(client: client)),
+        child: MaterialApp(
+          home: Scaffold(
+            body: ScheduleForm(
+              shifts: const [shift],
+              employees: const [
+                EmployeeEntity(
+                  id: 'employee-1',
+                  name: 'Ayu',
+                  status: EmployeeEmploymentStatus.active,
+                ),
+                EmployeeEntity(
+                  id: 'employee-2',
+                  name: 'Budi',
+                  status: EmployeeEmploymentStatus.active,
+                ),
+              ],
+              selectedDate: '2026-11-17',
+              schedule: schedule,
+              capacitySummaries: [_summary(filled: 2, capacity: 3)],
+              schedules: [schedule],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('1 karyawan dipilih'), findsOneWidget);
+    expect(find.text('Ayu'), findsOneWidget);
+    await tester.tap(find.text('1 karyawan dipilih'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(EmployeeSelectionSheet),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              widget.data == 'Ayu' &&
+              widget.style?.fontSize == 13,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Budi'));
+    await tester.pump();
+    expect(find.text('1 dipilih'), findsOneWidget);
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Budi'), findsOneWidget);
+
+    await tester.tap(find.text('Simpan perubahan'));
+    await tester.pumpAndSettle();
+
+    expect(request?.method, 'PATCH');
+    expect(request?.path, '/api/schedules/bulk');
+    expect(request?.data, {
+      'assignmentIds': ['assignment-1'],
+      'employeeIds': ['employee-2'],
+      'shiftId': 'shift-1',
+      'workDate': '2026-11-17',
+      'status': 'DRAFT',
+      'notes': 'Catatan awal',
+    });
+  });
+
+  testWidgets('group edit keeps its employees available without conflicts', (
+    tester,
+  ) async {
+    final first = _schedule(notes: 'Catatan grup');
+    final second = _schedule(
+      id: 'assignment-2',
+      employeeId: 'employee-2',
+      employeeName: 'Budi',
+      notes: 'Catatan grup',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ScheduleForm(
+            shifts: const [shift],
+            employees: const [
+              EmployeeEntity(
+                id: 'employee-1',
+                name: 'Ayu',
+                status: EmployeeEmploymentStatus.active,
+              ),
+              EmployeeEntity(
+                id: 'employee-2',
+                name: 'Budi',
+                status: EmployeeEmploymentStatus.active,
+              ),
+            ],
+            selectedDate: '2026-11-17',
+            editingSchedules: [first, second],
+            schedules: [first, second],
+            capacitySummaries: [_summary(filled: 2, capacity: 3)],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('2 karyawan dipilih'), findsOneWidget);
+    await tester.tap(find.text('2 karyawan dipilih'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 dipilih'), findsOneWidget);
+    expect(find.text('Jadwal bentrok'), findsNothing);
+    expect(find.text('Ayu'), findsWidgets);
+    expect(find.text('Budi'), findsWidgets);
+  });
 }
 
 void _noop() {}
@@ -313,16 +465,47 @@ ScheduleCapacitySummary _summary({
   isFull: filled >= capacity,
 );
 
-ScheduleEntity _schedule({String id = 'assignment-1'}) => ScheduleEntity(
-  id: id,
-  organizationId: 'organization-1',
-  employeeId: 'employee-1',
-  shiftId: 'shift-1',
-  workDate: DateTime.utc(2026, 11, 17),
-  startTime: '08:00',
-  endTime: '16:00',
-  startsAt: DateTime.utc(2026, 11, 17, 8),
-  endsAt: DateTime.utc(2026, 11, 17, 16),
-  status: ScheduleStatus.draft,
-  employee: const ScheduleEmployeeEntity(id: 'employee-1', name: 'Ayu'),
-);
+ScheduleEntity _schedule({
+  String id = 'assignment-1',
+  String employeeId = 'employee-1',
+  String employeeName = 'Ayu',
+  String? notes,
+}) =>
+    ScheduleEntity(
+      id: id,
+      organizationId: 'organization-1',
+      employeeId: employeeId,
+      shiftId: 'shift-1',
+      workDate: DateTime.utc(2026, 11, 17),
+      startTime: '08:00',
+      endTime: '16:00',
+      startsAt: DateTime.utc(2026, 11, 17, 8),
+      endsAt: DateTime.utc(2026, 11, 17, 16),
+      status: ScheduleStatus.draft,
+      employee: ScheduleEmployeeEntity(id: employeeId, name: employeeName),
+      notes: notes,
+    );
+
+Map<String, dynamic> _scheduleJson() => {
+  'id': 'assignment-1',
+  'organizationId': 'organization-1',
+  'employeeId': 'employee-1',
+  'shiftId': 'shift-1',
+  'workDate': '2026-11-17',
+  'startTime': '08:00',
+  'endTime': '16:00',
+  'startsAt': '2026-11-17T08:00:00.000Z',
+  'endsAt': '2026-11-17T16:00:00.000Z',
+  'status': 'DRAFT',
+  'notes': 'Catatan awal',
+  'employee': {'id': 'employee-1', 'name': 'Ayu'},
+  'shift': {
+    'id': 'shift-1',
+    'organizationId': 'organization-1',
+    'name': 'Shift Pagi',
+    'startTime': '08:00',
+    'endTime': '16:00',
+    'isActive': true,
+    'capacity': 3,
+  },
+};

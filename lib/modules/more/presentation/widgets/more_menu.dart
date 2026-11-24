@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:frontend/core/theme/app_theme.dart';
+import 'package:frontend/core/widgets/gawen_card.dart';
 
 class MoreMenu extends StatelessWidget {
   const MoreMenu({
@@ -18,62 +19,56 @@ class MoreMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GawenCard(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: GawenColors.border.withOpacity(0.3),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: GawenColors.border,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Center(child: icon),
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: GawenColors.border,
+              borderRadius: BorderRadius.circular(10),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
-                      color: title.contains('Keluar')
-                          ? GawenColors.error
-                          : GawenColors.text,
-                    ),
+            child: Center(child: icon),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                    color: title.contains('Keluar')
+                        ? GawenColors.error
+                        : GawenColors.text,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: title.contains('Keluar')
-                          ? GawenColors.error
-                          : GawenColors.muted,
-                    ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: title.contains('Keluar')
+                        ? GawenColors.error
+                        : GawenColors.muted,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Icon(
-              CupertinoIcons.chevron_forward,
-              size: 20,
-              color: title.contains('Keluar')
-                  ? GawenColors.error
-                  : GawenColors.muted,
-            ),
-          ],
-        ),
+          ),
+          Icon(
+            CupertinoIcons.chevron_forward,
+            size: 20,
+            color: title.contains('Keluar')
+                ? GawenColors.error
+                : GawenColors.muted,
+          ),
+        ],
       ),
     );
   }

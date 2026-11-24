@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/gawen_button.dart';
+import '../../../../core/widgets/gawen_card.dart';
 import '../../../../core/widgets/gawen_page.dart';
 import '../../../../core/widgets/gawen_text_field.dart';
 import '../../../../core/widgets/gawen_time_field.dart';
@@ -148,9 +149,7 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
                   ),
                 ),
                 subtitle: Text(
-                  _active
-                      ? 'Shift aktif dapat digunakan untuk jadwal baru.'
-                      : 'Shift nonaktif tidak dapat digunakan untuk jadwal baru.',
+                  _active ? 'Shift aktif dapat digunakan untuk jadwal baru.' : 'Shift nonaktif tidak dapat digunakan untuk jadwal baru.',
                   style: GawenTextStyles.caption,
                 ),
                 value: _active,
@@ -236,13 +235,8 @@ class _ShiftPreview extends StatelessWidget {
         ? '$hours jam'
         : '$hours jam $minutes menit';
     final nextDay = endMinutes < startMinutes;
-    return Container(
+    return GawenCard(
       padding: const EdgeInsets.all(GawenSpacing.lg),
-      decoration: BoxDecoration(
-        color: GawenColors.background,
-        borderRadius: BorderRadius.circular(GawenRadius.lg),
-        border: Border.all(color: GawenColors.border),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -269,14 +263,14 @@ class _ShiftPreview extends StatelessWidget {
               children: [
                 Text(
                   name.trim().isEmpty ? 'Preview Shift' : name.trim(),
-                  style: GawenTextStyles.sectionTitle,
+                  style: GawenTextStyles.sectionTitle.copyWith(fontWeight: FontWeight.w500, fontSize: 14),
                 ),
                 const SizedBox(height: GawenSpacing.xs),
                 Text(
                   '${_formatTime(start)} — ${_formatTime(end)}',
                   style: const TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: GawenSpacing.xs),

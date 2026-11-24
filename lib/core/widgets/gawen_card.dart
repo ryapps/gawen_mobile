@@ -9,8 +9,9 @@ class GawenCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(GawenSpacing.lg),
     this.margin,
     this.onTap,
-    this.backgroundColor = GawenColors.surface,
+    this.backgroundColor = Colors.white,
     this.borderRadius = GawenRadius.xl,
+    this.elevation = 0,
   });
 
   final Widget child;
@@ -19,6 +20,7 @@ class GawenCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Color backgroundColor;
   final double borderRadius;
+  final double elevation;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +32,7 @@ class GawenCard extends StatelessWidget {
       padding: margin ?? EdgeInsets.zero,
       child: Material(
         color: backgroundColor,
+        elevation: elevation,
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(

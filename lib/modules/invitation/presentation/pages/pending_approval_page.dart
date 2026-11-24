@@ -57,13 +57,8 @@ class PendingApprovalPage extends StatelessWidget {
             ),
             if (organizationName != null) ...[
               const SizedBox(height: 20),
-              Container(
+              GawenCard(
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: GawenColors.border),
-                  borderRadius: BorderRadius.circular(14),
-                ),
                 child: Text(
                   organizationName,
                   textAlign: TextAlign.center,

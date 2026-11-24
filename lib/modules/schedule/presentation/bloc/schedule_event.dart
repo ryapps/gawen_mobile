@@ -90,10 +90,34 @@ final class ScheduleUpdateRequested extends ScheduleEvent {
   final bool notesProvided;
 }
 
+final class ScheduleBulkUpdateRequested extends ScheduleEvent {
+  const ScheduleBulkUpdateRequested({
+    required this.assignmentIds,
+    required this.employeeIds,
+    required this.shiftId,
+    required this.workDate,
+    required this.status,
+    required this.notes,
+  });
+
+  final List<String> assignmentIds;
+  final List<String> employeeIds;
+  final String shiftId;
+  final String workDate;
+  final ScheduleStatus status;
+  final String? notes;
+}
+
 final class ScheduleDeleteRequested extends ScheduleEvent {
   const ScheduleDeleteRequested(this.assignmentId);
 
   final String assignmentId;
+}
+
+final class ScheduleBulkDeleteRequested extends ScheduleEvent {
+  const ScheduleBulkDeleteRequested(this.assignmentIds);
+
+  final List<String> assignmentIds;
 }
 
 final class UnscheduledEmployeesRequested extends ScheduleEvent {

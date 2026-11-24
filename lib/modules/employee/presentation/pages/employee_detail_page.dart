@@ -6,7 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/gawen_avatar.dart';
+import '../../../../core/widgets/gawen_card.dart';
+import '../../../../core/widgets/gawen_employee_avatar.dart';
 import '../../../../core/widgets/gawen_loading.dart';
 import '../../../../core/widgets/gawen_page.dart';
 import '../../../../core/widgets/gawen_toast.dart';
@@ -76,7 +77,9 @@ class _EmployeeDetailPageState extends State<EmployeeDetailPage> {
                   ),
                   children: [
                     Center(
-                      child: GawenAvatar(
+                      child: GawenEmployeeAvatar(
+                        employeeId: employee.id,
+                        name: employee.name,
                         imageUrl: employee.photoProfile,
                         size: 92,
                       ),
@@ -93,12 +96,8 @@ class _EmployeeDetailPageState extends State<EmployeeDetailPage> {
                     const SizedBox(height: 8),
                     Center(child: EmployeeStatusBadge(status: employee.status)),
                     const SizedBox(height: 18),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: GawenColors.background,
-                        border: Border.all(color: GawenColors.border),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
+                    GawenCard(
+                      padding: EdgeInsets.zero,
                       child: Column(
                         children: [
                           _InfoRow(

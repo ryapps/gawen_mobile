@@ -26,13 +26,8 @@ class JoinCodeCard extends StatelessWidget {
   final VoidCallback onGenerate;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GawenCard(
     padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: GawenColors.border),
-      borderRadius: BorderRadius.circular(18),
-    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -81,8 +76,7 @@ class JoinCodeCard extends StatelessWidget {
           GawenRequestError(message: message!)
         else
           const GawenRequestError(
-            message:
-                'Kode aktif tidak dapat ditampilkan di perangkat ini. Generate kode baru untuk menggantikan kode lama.',
+            message: 'Kode aktif tidak dapat ditampilkan di perangkat ini. Generate kode baru untuk menggantikan kode lama.',
           ),
         if (message != null && code != null) ...[
           const SizedBox(height: 10),

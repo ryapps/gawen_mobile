@@ -34,7 +34,7 @@ class GawenFilterChip extends StatelessWidget {
     ),
     labelStyle: TextStyle(
       color: selected ? Colors.white : GawenColors.text,
-      fontWeight: FontWeight.w700,
+      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
       fontSize: 12,
     ),
     onSelected: onSelected,

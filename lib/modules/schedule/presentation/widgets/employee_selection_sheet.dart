@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/gawen_time_formatter.dart';
 import '../../../../core/widgets/gawen_employee_avatar.dart';
+import '../../../../core/widgets/gawen_card.dart';
 import '../../../employee/domain/entities/employee_entity.dart';
 import '../../../shift/domain/entities/shift_entity.dart';
 import '../../domain/entities/schedule_entity.dart';
@@ -20,6 +21,9 @@ class EmployeeSelectionSheet extends StatefulWidget {
     required this.shift,
     required this.workDate,
     required this.maxSelection,
+    this.excludedAssignmentId,
+    this.excludedAssignmentIds = const {},
+    this.singleSelection = false,
     super.key,
   });
 
@@ -29,6 +33,9 @@ class EmployeeSelectionSheet extends StatefulWidget {
   final ShiftEntity shift;
   final DateTime workDate;
   final int maxSelection;
+  final String? excludedAssignmentId;
+  final Set<String> excludedAssignmentIds;
+  final bool singleSelection;
 
   @override
   State<EmployeeSelectionSheet> createState() => _EmployeeSelectionSheetState();
@@ -131,7 +138,9 @@ class _EmployeeSelectionSheetState extends State<EmployeeSelectionSheet> {
     final isSelected = _selection.contains(employee.id);
     final canSelect =
         (conflict == null || isSelected) &&
-        (isSelected || _selection.length < widget.maxSelection);
+        (isSelected ||
+            widget.singleSelection ||
+            _selection.length < widget.maxSelection);
     final borderColor = conflict != null
         ? const Color(0xFFF2D8D4)
         : isSelected
@@ -239,6 +248,14 @@ class _EmployeeSelectionSheetState extends State<EmployeeSelectionSheet> {
 
   void _toggleEmployee(String employeeId) {
     setState(() {
+      if (widget.singleSelection) {
+        if (!_selection.remove(employeeId)) {
+          _selection
+            ..clear()
+            ..add(employeeId);
+        }
+        return;
+      }
       if (!_selection.add(employeeId)) _selection.remove(employeeId);
     });
   }
@@ -250,7 +267,9 @@ class _EmployeeSelectionSheetState extends State<EmployeeSelectionSheet> {
       widget.shift.endTime,
     );
     for (final schedule in widget.schedules) {
-      if (schedule.employeeId != employee.id ||
+      if (schedule.id == widget.excludedAssignmentId ||
+          widget.excludedAssignmentIds.contains(schedule.id) ||
+          schedule.employeeId != employee.id ||
           schedule.status == ScheduleStatus.cancelled) {
         continue;
       }
@@ -274,13 +293,8 @@ class _ShiftSummary extends StatelessWidget {
   final DateTime workDate;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GawenCard(
     padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(GawenRadius.md),
-      border: Border.all(color: GawenColors.border),
-    ),
     child: Row(
       children: [
         Container(

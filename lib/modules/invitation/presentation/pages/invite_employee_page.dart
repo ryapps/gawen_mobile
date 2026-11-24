@@ -322,7 +322,8 @@ class _EmailInvitationSection extends StatelessWidget {
   final VoidCallback onSubmit;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => GawenCard(
+    padding: EdgeInsets.zero,
     child: ExpansionTile(
       leading: const Icon(Icons.mail_outline),
       shape: RoundedRectangleBorder(

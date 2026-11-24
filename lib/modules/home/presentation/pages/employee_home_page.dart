@@ -74,13 +74,8 @@ class _EmployeeSummary extends StatelessWidget {
   final String organizationName;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GawenCard(
     padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: GawenColors.border),
-      borderRadius: BorderRadius.circular(16),
-    ),
     child: Row(
       children: [
         const CircleAvatar(

@@ -190,21 +190,10 @@ class _JoinRequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = request.user;
-    return Container(
+    return GawenCard(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: GawenColors.border),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A172B1A),
-            blurRadius: 16,
-            offset: Offset(0, 5),
-          ),
-        ],
-      ),
+      elevation: 1,
       child: Column(
         children: [
           InkWell(

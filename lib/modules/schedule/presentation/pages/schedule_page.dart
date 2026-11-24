@@ -344,12 +344,17 @@ class _SchedulePageState extends State<SchedulePage> {
     context.push(AppRoutes.scheduleCreatePath(_date));
   }
 
-  Future<void> _confirmDelete(ScheduleEntity schedule) async {
+  Future<void> _confirmDelete(List<ScheduleEntity> schedules) async {
+    if (schedules.isEmpty) return;
+    final schedule = schedules.first;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Hapus jadwal?'),
-        content: Text('Jadwal ${schedule.employee.name} akan dihapus.'),
+        content: Text(
+          'Semua ${schedules.length} jadwal karyawan pada shift '
+          '${schedule.shift?.name ?? 'ini'} akan dihapus.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -363,7 +368,11 @@ class _SchedulePageState extends State<SchedulePage> {
       ),
     );
     if (confirmed == true && mounted) {
-      context.read<ScheduleBloc>().add(ScheduleDeleteRequested(schedule.id));
+      context.read<ScheduleBloc>().add(
+        ScheduleBulkDeleteRequested(
+          schedules.map((item) => item.id).toList(growable: false),
+        ),
+      );
     }
   }
 }

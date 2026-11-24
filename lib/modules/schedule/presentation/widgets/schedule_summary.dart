@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/gawen_card.dart';
 import '../../domain/entities/schedule_entity.dart';
 
 class ScheduleSummary extends StatelessWidget {
@@ -16,11 +17,8 @@ class ScheduleSummary extends StatelessWidget {
         .where((item) => item.shiftId != null)
         .map((item) => item.shiftId)
         .toSet();
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return GawenCard(
+      padding: EdgeInsets.zero,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [

@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/gawen_card.dart';
 import '../../../../core/widgets/gawen_popup_menu_button.dart';
 import '../../domain/entities/shift_entity.dart';
 import 'shift_status_badge.dart';
@@ -28,103 +29,92 @@ class ShiftCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => GawenCard(
     margin: EdgeInsets.zero,
-    elevation: 0,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(GawenRadius.lg),
-      side: const BorderSide(color: GawenColors.border),
-    ),
-    color: GawenColors.background,
-    child: Padding(
-      padding: const EdgeInsets.all(GawenSpacing.lg),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: shift.isActive
-                  ? shift.startTime == '18:00'
-                        ? GawenColors.infoSoft
-                        : GawenColors.warningSoft
-                  : GawenColors.background,
-              borderRadius: BorderRadius.circular(GawenRadius.md),
-            ),
-            child: Icon(
-              _icon,
-              color: shift.isActive
-                  ? shift.startTime == '18:00'
-                        ? GawenColors.info
-                        : GawenColors.warning
-                  : GawenColors.muted,
-            ),
+    padding: const EdgeInsets.all(GawenSpacing.lg),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: shift.isActive
+                ? shift.startTime == '18:00'
+                      ? GawenColors.infoSoft
+                      : GawenColors.warningSoft
+                : GawenColors.background,
+            borderRadius: BorderRadius.circular(GawenRadius.md),
           ),
-          const SizedBox(width: GawenSpacing.lg),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(shift.name, style: GawenTextStyles.sectionTitle),
-                const SizedBox(height: GawenSpacing.xs),
-                Text(
-                  '${shift.startTime} — ${shift.endTime}',
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: GawenSpacing.xs),
-                Text(
-                  [
-                    if (shift.formattedDuration != null)
-                      shift.formattedDuration!,
-                    if (shift.crossesMidnight) 'Hari berikutnya',
-                  ].join(' • '),
-                  style: GawenTextStyles.caption,
-                ),
-                const SizedBox(height: GawenSpacing.sm),
-                ShiftStatusBadge(isActive: shift.isActive),
-              ],
-            ),
+          child: Icon(
+            _icon,
+            color: shift.isActive
+                ? shift.startTime == '18:00'
+                      ? GawenColors.info
+                      : GawenColors.warning
+                : GawenColors.muted,
           ),
-          GawenPopupMenuButton<String>(
-            tooltip: 'Aksi shift',
-            actions: [
-              const GawenPopupMenuAction(
-                value: 'edit',
-                label: 'Edit Shift',
-                icon: Icons.edit_outlined,
+        ),
+        const SizedBox(width: GawenSpacing.lg),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(shift.name, style: GawenTextStyles.sectionTitle.copyWith(fontWeight: FontWeight.w500, fontSize: 14)),
+              const SizedBox(height: GawenSpacing.xs),
+              Text(
+                '${shift.startTime} — ${shift.endTime}',
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              GawenPopupMenuAction(
-                value: 'toggle',
-                label: shift.isActive ? 'Nonaktifkan' : 'Aktifkan',
-                icon: shift.isActive
-                    ? Icons.close_rounded
-                    : Icons.check_rounded,
+              const SizedBox(height: GawenSpacing.xs),
+              Text(
+                [
+                  if (shift.formattedDuration != null) shift.formattedDuration!,
+                  if (shift.crossesMidnight) 'Hari berikutnya',
+                ].join(' • '),
+                style: GawenTextStyles.caption,
               ),
-              const GawenPopupMenuAction(
-                value: 'delete',
-                label: 'Hapus Shift',
-                icon: Icons.delete_outline_rounded,
-                isDestructive: true,
-              ),
+              const SizedBox(height: GawenSpacing.sm),
+              ShiftStatusBadge(isActive: shift.isActive),
             ],
-            onSelected: (value) {
-              switch (value) {
-                case 'edit':
-                  onEdit();
-                case 'toggle':
-                  onToggle();
-                case 'delete':
-                  onDelete();
-              }
-            },
-            child: Icon(CupertinoIcons.ellipsis, color: GawenColors.muted),
           ),
-        ],
-      ),
+        ),
+        GawenPopupMenuButton<String>(
+          tooltip: 'Aksi shift',
+          actions: [
+            const GawenPopupMenuAction(
+              value: 'edit',
+              label: 'Edit Shift',
+              icon: Icons.edit_outlined,
+            ),
+            GawenPopupMenuAction(
+              value: 'toggle',
+              label: shift.isActive ? 'Nonaktifkan' : 'Aktifkan',
+              icon: shift.isActive ? Icons.close_rounded : Icons.check_rounded,
+            ),
+            const GawenPopupMenuAction(
+              value: 'delete',
+              label: 'Hapus Shift',
+              icon: Icons.delete_outline_rounded,
+              isDestructive: true,
+            ),
+          ],
+          onSelected: (value) {
+            switch (value) {
+              case 'edit':
+                onEdit();
+              case 'toggle':
+                onToggle();
+              case 'delete':
+                onDelete();
+            }
+          },
+          child: Icon(CupertinoIcons.ellipsis, color: GawenColors.muted),
+        ),
+      ],
     ),
   );
 }

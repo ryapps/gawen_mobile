@@ -21,6 +21,7 @@ abstract final class AppRoutes {
   static const editOrganization = '/organization/edit';
   static const schedule = '/schedule';
   static const scheduleCreate = '/schedule/create';
+  static const scheduleManage = '/schedule/manage';
   static const scheduleDetail = '/schedule/:assignmentId';
   static const scheduleEdit = '/schedule/:assignmentId/edit';
   static const shifts = '/schedule/shifts';
@@ -43,6 +44,10 @@ abstract final class AppRoutes {
   static String scheduleCreatePath(String date, {String? shiftId}) =>
       '$scheduleCreate?date=${Uri.encodeQueryComponent(date)}'
       '${shiftId == null ? '' : '&shiftId=${Uri.encodeQueryComponent(shiftId)}'}';
+
+  static String scheduleManagePath(String date, {required String shiftId}) =>
+      '$scheduleManage?date=${Uri.encodeQueryComponent(date)}'
+      '&shiftId=${Uri.encodeQueryComponent(shiftId)}';
 
   static String scheduleDetailPath(String assignmentId) =>
       '/schedule/${Uri.encodeComponent(assignmentId)}';

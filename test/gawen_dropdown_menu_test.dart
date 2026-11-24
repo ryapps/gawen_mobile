@@ -26,7 +26,7 @@ void main() {
 
     await tester.tap(find.byType(DropdownMenu<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Terbit').last);
+    await tester.tap(find.text('Publish').last);
     await tester.pumpAndSettle();
 
     expect(selectedValue, 'published');

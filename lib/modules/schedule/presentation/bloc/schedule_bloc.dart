@@ -16,7 +16,9 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
     on<EmployeeAssignmentRequested>(_create);
     on<ScheduleBulkCreateRequested>(_bulkCreate);
     on<ScheduleUpdateRequested>(_update);
+    on<ScheduleBulkUpdateRequested>(_bulkUpdate);
     on<ScheduleDeleteRequested>(_delete);
+    on<ScheduleBulkDeleteRequested>(_bulkDelete);
     on<UnscheduledEmployeesRequested>(_loadUnscheduled);
     on<MyScheduleLoadRequested>(_loadMine);
     on<MyScheduleDetailRequested>(_detailMine);
@@ -151,6 +153,25 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
     );
   }
 
+  Future<void> _bulkUpdate(
+    ScheduleBulkUpdateRequested event,
+    Emitter<ScheduleState> emit,
+  ) async {
+    if (state.operationStatus == ScheduleOperationStatus.submitting) return;
+    await _runOperation(
+      emit,
+      () => _repository.updateBulkSchedules(
+        assignmentIds: event.assignmentIds,
+        employeeIds: event.employeeIds,
+        shiftId: event.shiftId,
+        workDate: event.workDate,
+        status: event.status,
+        notes: event.notes,
+      ),
+      'Jadwal berhasil diperbarui.',
+    );
+  }
+
   Future<void> _delete(
     ScheduleDeleteRequested event,
     Emitter<ScheduleState> emit,
@@ -160,6 +181,18 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
       emit,
       () => _repository.deleteSchedule(event.assignmentId),
       'Jadwal berhasil dihapus.',
+    );
+  }
+
+  Future<void> _bulkDelete(
+    ScheduleBulkDeleteRequested event,
+    Emitter<ScheduleState> emit,
+  ) async {
+    if (state.operationStatus == ScheduleOperationStatus.submitting) return;
+    await _runOperation(
+      emit,
+      () => _repository.deleteBulkSchedules(event.assignmentIds),
+      'Semua jadwal pada shift berhasil dihapus.',
     );
   }
 

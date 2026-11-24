@@ -181,7 +181,6 @@ class _RequestDetails extends StatelessWidget {
         const GawenSectionTitle('Informasi pemohon'),
         const SizedBox(height: 10),
         GawenCard(
-          backgroundColor: GawenColors.background,
           padding: EdgeInsets.zero,
           child: Column(
             children: [

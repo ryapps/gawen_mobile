@@ -136,9 +136,40 @@ class ScheduleRepository {
     return _schedule(data['schedule'], 'Data jadwal tidak valid.');
   });
 
+  Future<List<ScheduleEntity>> updateBulkSchedules({
+    required List<String> assignmentIds,
+    required List<String> employeeIds,
+    required String shiftId,
+    required String workDate,
+    required ScheduleStatus status,
+    String? notes,
+  }) => executeApiRequest(() async {
+    final response = await _client.patch<Map<String, dynamic>>(
+      '/api/schedules/bulk',
+      data: {
+        'assignmentIds': assignmentIds,
+        'employeeIds': employeeIds,
+        'shiftId': shiftId,
+        'workDate': workDate,
+        'status': _statusToApi(status),
+        'notes': notes?.trim().isNotEmpty == true ? notes!.trim() : null,
+      },
+    );
+    final data = _data(response, 'Respons perubahan jadwal tidak valid.');
+    return _scheduleList(data['schedules'], 'Data jadwal tidak valid.');
+  });
+
   Future<void> deleteSchedule(String assignmentId) =>
       executeApiRequest(() async {
         await _client.delete<void>('/api/schedules/$assignmentId');
+      });
+
+  Future<void> deleteBulkSchedules(List<String> assignmentIds) =>
+      executeApiRequest(() async {
+        await _client.delete<void>(
+          '/api/schedules/bulk',
+          data: {'assignmentIds': assignmentIds},
+        );
       });
 
   Future<List<ScheduleEmployeeEntity>> getUnscheduledEmployees(
