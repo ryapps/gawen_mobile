@@ -60,7 +60,13 @@ class ShiftCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(shift.name, style: GawenTextStyles.sectionTitle.copyWith(fontWeight: FontWeight.w500, fontSize: 14)),
+              Text(
+                shift.name,
+                style: GawenTextStyles.sectionTitle.copyWith(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
               const SizedBox(height: GawenSpacing.xs),
               Text(
                 '${shift.startTime} — ${shift.endTime}',
@@ -84,6 +90,7 @@ class ShiftCard extends StatelessWidget {
         ),
         GawenPopupMenuButton<String>(
           tooltip: 'Aksi shift',
+          triggerColor: GawenColors.muted,
           actions: [
             const GawenPopupMenuAction(
               value: 'edit',
@@ -112,7 +119,6 @@ class ShiftCard extends StatelessWidget {
                 onDelete();
             }
           },
-          child: Icon(CupertinoIcons.ellipsis, color: GawenColors.muted),
         ),
       ],
     ),

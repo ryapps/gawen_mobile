@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/gawen_time_formatter.dart';
 import '../../../../core/widgets/gawen_card.dart';
+import '../../../../core/widgets/gawen_popup_menu_button.dart';
 import '../../../shift/domain/entities/shift_entity.dart';
 import '../../domain/entities/schedule_entity.dart';
 import 'schedule_employee_avatar.dart';
@@ -105,18 +106,20 @@ class ScheduleCard extends StatelessWidget {
                 ),
               ),
               if (first != null)
-                PopupMenuButton<String>(
-                  icon: const Icon(
-                    CupertinoIcons.ellipsis,
-                    size: 20,
-                    color: GawenColors.muted,
-                  ),
+                GawenPopupMenuButton<String>(
+                  tooltip: 'Aksi jadwal',
+                  triggerColor: GawenColors.muted,
+                  actions: const [
+                    GawenPopupMenuAction(
+                      value: 'delete',
+                      label: 'Hapus jadwal',
+                      icon: Icons.delete_outline_rounded,
+                      isDestructive: true,
+                    ),
+                  ],
                   onSelected: (value) {
                     if (value == 'delete') onDelete(schedules);
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'delete', child: Text('Hapus')),
-                  ],
                 ),
             ],
           ),

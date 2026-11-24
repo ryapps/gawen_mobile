@@ -123,11 +123,27 @@ class GawenLabel extends StatelessWidget {
   final TextStyle? style;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    textAlign: textAlign,
-    maxLines: maxLines,
-    overflow: overflow,
-    style: GawenTextStyles.label.merge(style),
-  );
+  Widget build(BuildContext context) {
+    final labelStyle = GawenTextStyles.label.merge(style);
+    final hasRequiredMarker = text.endsWith('*');
+
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: hasRequiredMarker ? text.substring(0, text.length - 1) : text,
+          ),
+          if (hasRequiredMarker)
+            const TextSpan(
+              text: '*',
+              style: TextStyle(color: GawenColors.error),
+            ),
+        ],
+      ),
+      textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow,
+      style: labelStyle,
+    );
+  }
 }

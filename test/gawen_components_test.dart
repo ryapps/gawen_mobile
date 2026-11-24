@@ -6,6 +6,7 @@ import 'package:frontend/core/widgets/gawen_button.dart';
 import 'package:frontend/core/widgets/gawen_empty_state.dart';
 import 'package:frontend/core/widgets/gawen_loading.dart';
 import 'package:frontend/core/widgets/gawen_status_badge.dart';
+import 'package:frontend/core/widgets/gawen_text.dart';
 import 'package:frontend/core/widgets/gawen_text_field.dart';
 
 void main() {
@@ -93,6 +94,32 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'Karyawan');
 
     expect(changedValue, 'Karyawan');
+  });
+
+  testWidgets('required label marker uses the error color', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: const Scaffold(body: GawenLabel('Nama lengkap *')),
+      ),
+    );
+
+    final richText = tester.widget<RichText>(find.byType(RichText));
+    final spans = <TextSpan>[];
+    void collectTextSpans(InlineSpan span) {
+      if (span is TextSpan) {
+        if (span.text != null) spans.add(span);
+        for (final child in span.children ?? const <InlineSpan>[]) {
+          collectTextSpans(child);
+        }
+      }
+    }
+
+    collectTextSpans(richText.text);
+
+    final requiredMarker = spans.singleWhere((span) => span.text == '*');
+    expect(spans.map((span) => span.text).join(), 'Nama lengkap *');
+    expect(requiredMarker.style?.color, GawenColors.error);
   });
 
   testWidgets('avatar without an image shows the default icon', (tester) async {

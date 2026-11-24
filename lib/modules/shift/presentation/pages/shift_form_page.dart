@@ -88,7 +88,7 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
           children: [
             GawenTextField(
               controller: _nameController,
-              label: 'Nama Shift',
+              label: 'Nama Shift *',
               hint: 'Masukkan nama shift',
               validator: (value) => value == null || value.trim().isEmpty
                   ? 'Nama shift wajib diisi'
@@ -96,7 +96,7 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
             ),
             GawenTextField(
               controller: _capacityController,
-              label: 'Maksimal Karyawan',
+              label: 'Maksimal Karyawan *',
               hint: 'Masukkan jumlah maksimal karyawan',
               keyboardType: TextInputType.number,
               validator: (value) {
@@ -111,7 +111,7 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
               children: [
                 Expanded(
                   child: GawenTimeField(
-                    label: 'Jam Mulai',
+                    label: 'Jam Mulai * ',
                     value: _start,
                     onChanged: (value) => setState(() => _start = value),
                     validator: (value) =>
@@ -121,7 +121,7 @@ class _ShiftFormPageState extends State<ShiftFormPage> {
                 const SizedBox(width: GawenSpacing.md),
                 Expanded(
                   child: GawenTimeField(
-                    label: 'Jam Selesai',
+                    label: 'Jam Selesai *',
                     value: _end,
                     onChanged: (value) => setState(() => _end = value),
                     validator: (value) =>

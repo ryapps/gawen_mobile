@@ -24,6 +24,7 @@ class GawenPopupMenuButton<T> extends StatelessWidget {
     this.child,
     this.label,
     this.triggerIcon = Icons.more_horiz_rounded,
+    this.triggerColor = GawenColors.primaryDark,
     this.enabled = true,
     this.tooltip = 'Tampilkan pilihan',
   });
@@ -33,6 +34,7 @@ class GawenPopupMenuButton<T> extends StatelessWidget {
   final Widget? child;
   final String? label;
   final IconData triggerIcon;
+  final Color triggerColor;
   final bool enabled;
   final String tooltip;
 
@@ -41,7 +43,7 @@ class GawenPopupMenuButton<T> extends StatelessWidget {
     final trigger =
         child ??
         (label == null
-            ? Icon(triggerIcon, color: GawenColors.primaryDark)
+            ? Icon(triggerIcon, color: triggerColor)
             : Container(
                 constraints: const BoxConstraints(minHeight: 52),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -56,7 +58,7 @@ class GawenPopupMenuButton<T> extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(triggerIcon, color: GawenColors.primaryDark),
+                    Icon(triggerIcon, color: triggerColor),
                     const SizedBox(width: GawenSpacing.sm),
                     Text(
                       label!,
@@ -75,7 +77,7 @@ class GawenPopupMenuButton<T> extends StatelessWidget {
       elevation: 8,
       shadowColor: Colors.black.withValues(alpha: 0.14),
       surfaceTintColor: Colors.transparent,
-      color: GawenColors.background,
+      color: GawenColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(GawenRadius.lg),
         side: const BorderSide(color: GawenColors.border),
