@@ -45,7 +45,7 @@ class MorePage extends StatelessWidget {
     final auth = context.watch<AuthBloc>().state;
     return GawenPage(
       appBar: GawenAppBar(
-        title: 'Lainnya',
+        title: auth.isOwner ? 'Lainnya' : 'Profil',
         subtitle: 'Profil & pengaturan akun',
         action: IconButton(
           icon: const Icon(CupertinoIcons.gear_solid),
@@ -57,9 +57,7 @@ class MorePage extends StatelessWidget {
         currentPath: AppRoutes.more,
       ),
       scrollable: false,
-      padding: EdgeInsets.symmetric(
-        horizontal: GawenSpacing.pageHorizontal,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: GawenSpacing.pageHorizontal),
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
