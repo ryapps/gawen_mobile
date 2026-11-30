@@ -21,6 +21,7 @@ import 'modules/shift/data/shift_repository.dart';
 import 'modules/shift/presentation/bloc/shift_bloc.dart';
 import 'modules/schedule/data/schedule_repository.dart';
 import 'modules/schedule/presentation/bloc/schedule_bloc.dart';
+import 'modules/schedule/presentation/bloc/my_schedule_bloc.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +36,14 @@ Future<void> main() async {
         BlocProvider(create: (_) => EmployeeBloc(EmployeeRepository())),
         BlocProvider(create: (_) => InvitationBloc(InvitationRepository())),
         BlocProvider(create: (_) => ShiftBloc(ShiftRepository())),
-        BlocProvider(create: (_) => ScheduleBloc(ScheduleRepository())),
+        RepositoryProvider(create: (_) => ScheduleRepository()),
+        BlocProvider(
+          create: (context) => ScheduleBloc(context.read<ScheduleRepository>()),
+        ),
+        BlocProvider(
+          create: (context) =>
+              MyScheduleBloc(context.read<ScheduleRepository>()),
+        ),
       ],
       child: const GawenApp(),
     ),
@@ -92,11 +100,6 @@ class _GawenAppState extends State<GawenApp> {
         locale: const Locale('id', 'ID'),
         supportedLocales: const [Locale('id', 'ID'), Locale('en', 'US')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        builder: (context, child) {
-          // month_picker_dialog still depends on the legacy Material library.
-          // ignore: deprecated_member_use
-          return MaterialUiCompatibilityBridge(child: child!);
-        },
         theme: AppTheme.light,
         routerConfig: _router,
       ),
