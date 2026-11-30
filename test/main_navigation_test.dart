@@ -45,7 +45,7 @@ void main() {
     final iconRect = tester.getRect(
       find.byKey(const ValueKey('navigation-icon-Jadwal')),
     );
-    expect(indicatorRect.width, 40);
+    expect(indicatorRect.width, 50);
     expect(indicatorRect.height, 3);
     expect(spotlightRect.width, indicatorRect.width);
     expect(spotlightRect.height, 21);
@@ -79,7 +79,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('employee role keeps the existing three destinations', (
+  testWidgets('employee role has the four requested destinations', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -96,7 +96,9 @@ void main() {
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Jadwal'), findsOneWidget);
-    expect(find.text('Lainnya'), findsOneWidget);
+    expect(find.text('Absensi'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget);
+    expect(find.text('Lainnya'), findsNothing);
     expect(find.text('Karyawan'), findsNothing);
   });
 

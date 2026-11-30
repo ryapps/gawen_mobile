@@ -401,6 +401,41 @@ void main() {
     );
     expect(
       resolveAuthRedirect(
+        location: AppRoutes.attendance,
+        auth: AuthState(
+          status: AuthStatus.authenticated,
+          user: _ownerUser,
+          memberships: [_ownerMembership],
+          membershipAccess: MembershipAccess.active,
+        ),
+      ),
+      AppRoutes.schedule,
+    );
+    expect(
+      resolveAuthRedirect(
+        location: AppRoutes.myScheduleDetailPath('assignment-1'),
+        auth: const AuthState(
+          status: AuthStatus.authenticated,
+          user: _employeeUser,
+          membershipAccess: MembershipAccess.active,
+        ),
+      ),
+      isNull,
+    );
+    expect(
+      resolveAuthRedirect(
+        location: AppRoutes.myScheduleDetailPath('assignment-1'),
+        auth: AuthState(
+          status: AuthStatus.authenticated,
+          user: _ownerUser,
+          memberships: [_ownerMembership],
+          membershipAccess: MembershipAccess.active,
+        ),
+      ),
+      AppRoutes.schedule,
+    );
+    expect(
+      resolveAuthRedirect(
         location: AppRoutes.employees,
         auth: AuthState(
           status: AuthStatus.authenticated,
