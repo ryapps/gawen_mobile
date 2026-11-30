@@ -1,9 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:month_picker_dialog/month_picker_dialog.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/date_formatter.dart';
+import '../../../../core/utils/gawen_date_picker.dart';
 
 class ScheduleDateSelector extends StatelessWidget {
   const ScheduleDateSelector({
@@ -31,33 +31,40 @@ class ScheduleDateSelector extends StatelessWidget {
       children: [
         Row(
           children: [
-            InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: onDateSelected == null
-                  ? onSelect
-                  : () => _selectMonth(context),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      CupertinoIcons.calendar_today,
-                      size: 18,
-                      color: GawenColors.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${GawenDateFormatter.month(date)} ${date.year}',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(CupertinoIcons.chevron_down, size: 18),
-                  ],
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: onDateSelected == null
+                    ? onSelect
+                    : () => _selectMonth(context),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.calendar_today,
+                        size: 18,
+                        color: GawenColors.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          '${GawenDateFormatter.month(date)} ${date.year}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(CupertinoIcons.chevron_down, size: 18),
+                    ],
+                  ),
                 ),
               ),
             ),
-            const Spacer(),
             IconButton(
               onPressed: onPrevious,
               icon: const Icon(CupertinoIcons.chevron_left, size: 18),
@@ -138,38 +145,7 @@ class ScheduleDateSelector extends StatelessWidget {
       '${value.day.toString().padLeft(2, '0')}';
 
   Future<void> _selectMonth(BuildContext context) async {
-    final selected = await showMonthPicker(
-      context: context,
-      initialDate: date,
-      firstDate: DateTime(2020, 1),
-      lastDate: DateTime(2035, 12),
-      headerTitle: Text(
-        'Pilih bulan',
-        style: GawenTextStyles.sectionTitle.copyWith(
-          color: GawenColors.background,
-        ),
-      ),
-      monthPickerDialogSettings: const MonthPickerDialogSettings(
-        dialogSettings: PickerDialogSettings(locale: Locale('id', 'ID')),
-        actionBarSettings: PickerActionBarSettings(
-          confirmWidget: Text('Pilih'),
-          cancelWidget: Text('Batal'),
-        ),
-        dateButtonsSettings: PickerDateButtonsSettings(
-          buttonBorder: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
-          currentMonthTextColor: GawenColors.primary,
-          monthTextStyle: TextStyle(
-            fontWeight: FontWeight.w800,
-            color: GawenColors.text,
-          ),
-          unselectedMonthsTextColor: GawenColors.muted,
-          selectedMonthTextColor: GawenColors.background,
-          selectedMonthBackgroundColor: GawenColors.primary,
-        ),
-      ),
-    );
+    final selected = await showGawenMonthPicker(context, initialDate: date);
     if (selected != null) {
       final lastDay = DateTime(selected.year, selected.month + 1, 0).day;
       onDateSelected!(

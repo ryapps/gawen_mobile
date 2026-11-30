@@ -2,12 +2,15 @@ import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_failure.dart';
+import '../domain/entities/my_schedule_entity.dart';
 import '../domain/entities/schedule_employee_entity.dart';
 import '../domain/entities/schedule_entity.dart';
+import '../domain/repositories/my_schedule_repository.dart';
+import 'models/my_schedule_model.dart';
 import 'models/schedule_model.dart';
 import 'models/schedule_employee_model.dart';
 
-class ScheduleRepository {
+class ScheduleRepository implements MyScheduleRepository {
   ScheduleRepository({Dio? client}) : _client = client ?? ApiClient.dio;
 
   final Dio _client;
@@ -194,39 +197,40 @@ class ScheduleRepository {
         .toList(growable: false);
   });
 
-  Future<
-    ({
-      List<ScheduleEntity> schedules,
-      List<ScheduleCapacitySummary> capacitySummaries,
-    })
-  >
-  getMySchedules({required String startDate, required String endDate}) =>
-      executeApiRequest(() async {
-        final response = await _client.get<Map<String, dynamic>>(
-          '/api/me/schedules',
-          queryParameters: {'startDate': startDate, 'endDate': endDate},
-        );
-        final data = _data(response, 'Respons jadwal saya tidak valid.');
-        return (
-          schedules: _scheduleList(
-            data['schedules'],
-            'Data jadwal saya tidak valid.',
-          ),
-          capacitySummaries: _summaryList(data['capacitySummaries']),
-        );
-      });
+  @override
+  Future<MyScheduleCollection> getMySchedules({
+    required String startDate,
+    required String endDate,
+  }) => executeApiRequest(() async {
+    final response = await _client.get<Map<String, dynamic>>(
+      '/api/me/schedules',
+      queryParameters: {'startDate': startDate, 'endDate': endDate},
+    );
+    final data = _data(response, 'Respons jadwal saya tidak valid.');
+    return (
+      schedules: _myScheduleList(
+        data['schedules'],
+        'Data jadwal saya tidak valid.',
+      ),
+      capacitySummaries: _summaryList(data['capacitySummaries']),
+    );
+  });
 
-  Future<ScheduleEntity> getMySchedule(String assignmentId) =>
+  @override
+  Future<MyScheduleEntity> getMyScheduleDetail(String scheduleId) =>
       executeApiRequest(() async {
         final response = await _client.get<Map<String, dynamic>>(
-          '/api/me/schedules/$assignmentId',
+          '/api/me/schedules/$scheduleId',
         );
         final data = _data(response, 'Respons detail jadwal saya tidak valid.');
-        return _schedule(
+        return _mySchedule(
           data['schedule'],
           'Data detail jadwal saya tidak valid.',
         );
       });
+
+  Future<ScheduleEntity> getMySchedule(String assignmentId) =>
+      getMyScheduleDetail(assignmentId);
 
   Map<String, dynamic> _data(
     Response<Map<String, dynamic>> response,
@@ -249,6 +253,22 @@ class ScheduleRepository {
     return value
         .cast<Map<String, dynamic>>()
         .map(ScheduleModel.fromJson)
+        .toList(growable: false);
+  }
+
+  MyScheduleEntity _mySchedule(Object? value, String message) {
+    if (value is! Map<String, dynamic>) throw ApiFailure(message);
+    return MyScheduleModel.fromJson(value).toEntity();
+  }
+
+  List<MyScheduleEntity> _myScheduleList(Object? value, String message) {
+    if (value is! List || value.any((item) => item is! Map<String, dynamic>)) {
+      throw ApiFailure(message);
+    }
+    return value
+        .cast<Map<String, dynamic>>()
+        .map(MyScheduleModel.fromJson)
+        .map((schedule) => schedule.toEntity())
         .toList(growable: false);
   }
 

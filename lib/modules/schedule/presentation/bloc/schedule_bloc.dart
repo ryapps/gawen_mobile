@@ -20,8 +20,6 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
     on<ScheduleDeleteRequested>(_delete);
     on<ScheduleBulkDeleteRequested>(_bulkDelete);
     on<UnscheduledEmployeesRequested>(_loadUnscheduled);
-    on<MyScheduleLoadRequested>(_loadMine);
-    on<MyScheduleDetailRequested>(_detailMine);
     on<ScheduleStateResetRequested>((event, emit) {
       emit(const ScheduleState());
     });
@@ -207,70 +205,6 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
       emit(state.copyWith(unscheduledEmployees: employees));
     } on ApiFailure catch (error) {
       emit(state.copyWith(message: error.message));
-    }
-  }
-
-  Future<void> _loadMine(
-    MyScheduleLoadRequested event,
-    Emitter<ScheduleState> emit,
-  ) async {
-    if (state.loadStatus == ScheduleLoadStatus.loading) return;
-    emit(
-      state.copyWith(
-        loadStatus: ScheduleLoadStatus.loading,
-        clearMessage: true,
-      ),
-    );
-    try {
-      final schedules = await _repository.getMySchedules(
-        startDate: event.startDate,
-        endDate: event.endDate,
-      );
-      emit(
-        state.copyWith(
-          loadStatus: ScheduleLoadStatus.loaded,
-          schedules: schedules.schedules,
-          capacitySummaries: schedules.capacitySummaries,
-          clearPagination: true,
-        ),
-      );
-    } on ApiFailure catch (error) {
-      emit(
-        state.copyWith(
-          loadStatus: ScheduleLoadStatus.failure,
-          message: error.message,
-        ),
-      );
-    }
-  }
-
-  Future<void> _detailMine(
-    MyScheduleDetailRequested event,
-    Emitter<ScheduleState> emit,
-  ) async {
-    if (state.detailStatus == ScheduleDetailStatus.loading) return;
-    emit(
-      state.copyWith(
-        detailStatus: ScheduleDetailStatus.loading,
-        clearSelectedSchedule: true,
-        clearMessage: true,
-      ),
-    );
-    try {
-      final schedule = await _repository.getMySchedule(event.assignmentId);
-      emit(
-        state.copyWith(
-          detailStatus: ScheduleDetailStatus.loaded,
-          selectedSchedule: schedule,
-        ),
-      );
-    } on ApiFailure catch (error) {
-      emit(
-        state.copyWith(
-          detailStatus: ScheduleDetailStatus.failure,
-          message: error.message,
-        ),
-      );
     }
   }
 

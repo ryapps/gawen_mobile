@@ -358,7 +358,7 @@ class _ScheduleFormState extends State<ScheduleForm> {
 
 String _statusLabel(ScheduleStatus status) => switch (status) {
   ScheduleStatus.draft => 'Draf',
-  ScheduleStatus.published => 'Publish',
+  ScheduleStatus.published => 'Terjadwal',
   ScheduleStatus.cancelled => 'Dibatalkan',
 };
 

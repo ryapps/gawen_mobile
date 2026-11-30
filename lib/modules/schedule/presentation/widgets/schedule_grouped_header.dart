@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/date_formatter.dart';
+import '../../../../core/widgets/gawen_badge.dart';
 import '../../../../core/widgets/gawen_filter_chip.dart';
 
 enum ScheduleStatusFilter { all, published, draft, cancelled }
@@ -36,20 +37,12 @@ class ScheduleGroupedHeader extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           if (_isToday)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              decoration: BoxDecoration(
-                color: GawenColors.primarySoft,
-                borderRadius: BorderRadius.circular(GawenRadius.pill),
-              ),
-              child: const Text(
-                'Hari ini',
-                style: TextStyle(
-                  color: GawenColors.primaryDark,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+            const GawenBadge(
+              label: 'Hari ini',
+              color: GawenColors.primaryDark,
+              backgroundColor: GawenColors.primarySoft,
+              padding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              fontSize: 11,
             ),
           const Spacer(),
           Text(
@@ -74,7 +67,7 @@ class ScheduleGroupedHeader extends StatelessWidget {
             ),
             SizedBox(width: 8),
             GawenFilterChip(
-              label: 'Publish',
+              label: 'Terjadwal',
               selected: selectedFilter == ScheduleStatusFilter.published,
               onSelected: (_) =>
                   onFilterChanged(ScheduleStatusFilter.published),

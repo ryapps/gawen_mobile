@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/gawen_badge.dart';
 import '../../domain/entities/schedule_entity.dart';
 
 enum ScheduleStatusBadgeStyle { card, detail }
@@ -21,7 +22,7 @@ class ScheduleStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (defaultLabel, color, background) = switch (status) {
       ScheduleStatus.published => (
-        'Publish',
+        'Terjadwal',
         GawenColors.primaryDark,
         GawenColors.primarySoft,
       ),
@@ -38,31 +39,16 @@ class ScheduleStatusBadge extends StatelessWidget {
     };
     final isCardStyle = style == ScheduleStatusBadgeStyle.card;
 
-    return Container(
+    return GawenBadge(
+      label: label ?? defaultLabel,
+      color: color,
+      backgroundColor: background,
+      leading: ScheduleStatusIcon(status: status, size: isCardStyle ? 14 : 11),
       padding: isCardStyle
           ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
           : const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(
-          isCardStyle ? GawenRadius.sm : GawenRadius.pill,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ScheduleStatusIcon(status: status, size: isCardStyle ? 14 : 11),
-          SizedBox(width: isCardStyle ? 4 : 3),
-          Text(
-            label ?? defaultLabel,
-            style: TextStyle(
-              color: color,
-              fontSize: isCardStyle ? 12 : 9,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
+      borderRadius: isCardStyle ? GawenRadius.sm : GawenRadius.pill,
+      fontSize: isCardStyle ? 12 : 9,
     );
   }
 }

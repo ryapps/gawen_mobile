@@ -126,22 +126,6 @@ final class UnscheduledEmployeesRequested extends ScheduleEvent {
   final String workDate;
 }
 
-final class MyScheduleLoadRequested extends ScheduleEvent {
-  const MyScheduleLoadRequested({
-    required this.startDate,
-    required this.endDate,
-  });
-
-  final String startDate;
-  final String endDate;
-}
-
-final class MyScheduleDetailRequested extends ScheduleEvent {
-  const MyScheduleDetailRequested(this.assignmentId);
-
-  final String assignmentId;
-}
-
 final class ScheduleStateResetRequested extends ScheduleEvent {
   const ScheduleStateResetRequested();
 }

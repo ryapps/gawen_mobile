@@ -193,7 +193,7 @@ class ScheduleCard extends StatelessWidget {
                   status: first.status,
                   style: ScheduleStatusBadgeStyle.card,
                   label: first.status == ScheduleStatus.published
-                      ? 'Publish'
+                      ? 'Terjadwal'
                       : null,
                 ),
               const Spacer(),
