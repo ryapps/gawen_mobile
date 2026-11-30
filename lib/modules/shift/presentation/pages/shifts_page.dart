@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/gawen_button.dart';
+import '../../../../core/widgets/gawen_badge.dart';
 import '../../../../core/widgets/gawen_loading.dart';
 import '../../../../core/widgets/gawen_page.dart';
 import '../../../../core/widgets/request_error.dart';
@@ -209,19 +210,12 @@ class _SectionLabel extends StatelessWidget {
         ),
       ),
       const SizedBox(width: GawenSpacing.sm),
-      Container(
+      GawenBadge(
+        label: '$count',
+        color: GawenColors.primary,
+        backgroundColor: GawenColors.primarySoft,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: GawenColors.primarySoft,
-          borderRadius: BorderRadius.circular(GawenRadius.pill),
-        ),
-        child: Text(
-          '$count',
-          style: GawenTextStyles.label.copyWith(
-            color: GawenColors.primary,
-            fontSize: 11,
-          ),
-        ),
+        fontSize: 11,
       ),
     ],
   );

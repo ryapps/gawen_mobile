@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/gawen_badge.dart';
 
 class ShiftStatusBadge extends StatelessWidget {
   const ShiftStatusBadge({super.key, required this.isActive});
@@ -8,33 +9,19 @@ class ShiftStatusBadge extends StatelessWidget {
   final bool isActive;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GawenBadge(
+    label: isActive ? 'Aktif' : 'Nonaktif',
+    color: isActive ? GawenColors.primaryDark : GawenColors.muted,
+    backgroundColor: isActive ? GawenColors.successSoft : GawenColors.border,
+    leading: Container(
+      width: 6,
+      height: 6,
+      decoration: BoxDecoration(
+        color: isActive ? GawenColors.primaryDark : GawenColors.muted,
+        shape: BoxShape.circle,
+      ),
+    ),
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-    decoration: BoxDecoration(
-      color: isActive ? GawenColors.successSoft : GawenColors.border,
-      borderRadius: BorderRadius.circular(GawenRadius.pill),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 6,
-          height: 6,
-          decoration: BoxDecoration(
-            color: isActive ? GawenColors.primaryDark : GawenColors.muted,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          isActive ? 'Aktif' : 'Nonaktif',
-          style: TextStyle(
-            color: isActive ? GawenColors.primaryDark : GawenColors.muted,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
-    ),
+    fontSize: 11,
   );
 }
