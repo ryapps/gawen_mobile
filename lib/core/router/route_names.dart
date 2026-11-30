@@ -20,6 +20,8 @@ abstract final class AppRoutes {
   static const organizationSetup = '/organization/setup';
   static const editOrganization = '/organization/edit';
   static const schedule = '/schedule';
+  static const attendance = '/attendance';
+  static const myScheduleDetail = '/my-schedule/:assignmentId';
   static const scheduleCreate = '/schedule/create';
   static const scheduleManage = '/schedule/manage';
   static const scheduleDetail = '/schedule/:assignmentId';
@@ -51,6 +53,9 @@ abstract final class AppRoutes {
 
   static String scheduleDetailPath(String assignmentId) =>
       '/schedule/${Uri.encodeComponent(assignmentId)}';
+
+  static String myScheduleDetailPath(String assignmentId) =>
+      '/my-schedule/${Uri.encodeComponent(assignmentId)}';
 
   static String scheduleEditPath(String assignmentId) =>
       '${scheduleDetailPath(assignmentId)}/edit';

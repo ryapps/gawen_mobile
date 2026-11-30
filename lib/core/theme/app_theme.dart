@@ -12,11 +12,11 @@ abstract final class GawenColors {
   static const warning = Color(0xFFE8A23A);
   static const warningSoft = Color(0xFFFFF3E4);
   static const toastInfo = Color(0xFF3478D4);
-  static const toastInfoSoft = Color(0xFFEBDDFA);
+  static const toastInfoSoft = Color.fromARGB(255, 221, 233, 250);
   static const error = Color(0xFFD94F4F);
   static const errorSoft = Color(0xFFFFF0F0);
   static const info = Color(0xFF3478D4);
-  static const infoSoft = Color(0xFFEBDDFA);
+  static const infoSoft = Color.fromARGB(255, 221, 233, 250);
   static const surface = Colors.white;
 
 }

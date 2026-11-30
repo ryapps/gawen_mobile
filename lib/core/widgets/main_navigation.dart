@@ -17,16 +17,22 @@ class MainNavigation extends StatefulWidget {
 
   static const _animationDuration = Duration(milliseconds: 280);
   static const _navigationHeight = 66.0;
-  static const _indicatorWidth = 50.0;
-  static const _spotlightHeight = 21.0;
+  static const _indicatorWidth = 70.0;
+  static const _spotlightHeight = 25.0;
   static final _pendingStartIndex = <bool, int>{};
 
   static int _selectedIndex(bool isOwner, String currentPath) {
     final paths = [
       AppRoutes.home,
-      if (isOwner) AppRoutes.employees,
-      AppRoutes.schedule,
-      AppRoutes.more,
+      if (isOwner) ...[
+        AppRoutes.employees,
+        AppRoutes.schedule,
+        AppRoutes.more,
+      ] else ...[
+        AppRoutes.schedule,
+        AppRoutes.attendance,
+        AppRoutes.more,
+      ],
     ];
     final selectedPath = currentPath == AppRoutes.team
         ? AppRoutes.home
@@ -81,10 +87,18 @@ class _MainNavigationState extends State<MainNavigation> {
         label: 'Jadwal',
         icon: CupertinoIcons.calendar,
       ),
+      if (!widget.isOwner)
+        (
+          path: AppRoutes.attendance,
+          label: 'Absensi',
+          icon: CupertinoIcons.checkmark_circle,
+        ),
       (
         path: AppRoutes.more,
-        label: 'Lainnya',
-        icon: CupertinoIcons.ellipsis_circle,
+        label: widget.isOwner ? 'Lainnya' : 'Profil',
+        icon: widget.isOwner
+            ? CupertinoIcons.ellipsis_circle
+            : CupertinoIcons.person_crop_circle,
       ),
     ];
     final selectedPath = widget.currentPath == AppRoutes.team

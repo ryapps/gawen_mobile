@@ -7,6 +7,7 @@ export 'gawen_toast.dart';
 export 'gawen_page.dart';
 export 'gawen_card.dart';
 export 'gawen_filter_chip.dart';
+export 'gawen_badge.dart';
 export 'gawen_dropdown_menu.dart';
 export 'gawen_empty_state.dart';
 export 'gawen_loading.dart';

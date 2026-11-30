@@ -29,6 +29,9 @@ import '../../modules/home/presentation/pages/permission_page.dart';
 import '../../modules/schedule/presentation/pages/schedule_page.dart';
 import '../../modules/schedule/presentation/pages/manage_schedule_page.dart';
 import '../../modules/schedule/presentation/pages/schedule_detail_page.dart';
+import '../../modules/schedule/presentation/pages/employee_my_schedule_page.dart';
+import '../../modules/schedule/presentation/pages/employee_schedule_detail_page.dart';
+import '../../modules/schedule/presentation/pages/attendance_placeholder_page.dart';
 import '../../modules/schedule/domain/entities/schedule_entity.dart';
 import '../../modules/shift/presentation/pages/shift_form_page.dart';
 import '../../modules/shift/presentation/pages/shifts_page.dart';
@@ -86,6 +89,7 @@ String? resolveAuthRedirect({
     AppRoutes.shiftCreate,
     AppRoutes.shiftEdit,
   };
+  const employeeOnlyPaths = {AppRoutes.attendance};
   final hasVerifiedSession = auth.hasVerifiedSession;
   final isRestoring =
       auth.status == AuthStatus.initial || auth.status == AuthStatus.restoring;
@@ -149,6 +153,12 @@ String? resolveAuthRedirect({
     return AppRoutes.permission;
   }
 
+  final isEmployeeScheduleDetailPath = _isEmployeeScheduleDetailPath(location);
+  if ((employeeOnlyPaths.contains(location) || isEmployeeScheduleDetailPath) &&
+      auth.isOwner) {
+    return AppRoutes.schedule;
+  }
+
   if (location == AppRoutes.team && auth.isOwner) {
     return AppRoutes.permission;
   }
@@ -160,6 +170,7 @@ String? resolveAuthRedirect({
     AppRoutes.inviteEmployee,
     AppRoutes.ownerJoinRequests,
     AppRoutes.schedule,
+    AppRoutes.attendance,
     AppRoutes.scheduleCreate,
     AppRoutes.scheduleEdit,
     AppRoutes.shifts,
@@ -171,6 +182,7 @@ String? resolveAuthRedirect({
     AppRoutes.permission,
   };
   if ((activeAccessPaths.contains(location) ||
+          isEmployeeScheduleDetailPath ||
           isEmployeeManagementPath ||
           isOwnerJoinRequestPath ||
           isShiftPath) &&
@@ -195,6 +207,13 @@ String? resolveAuthRedirect({
   }
 
   return null;
+}
+
+bool _isEmployeeScheduleDetailPath(String location) {
+  final segments = Uri.parse(location).pathSegments;
+  return segments.length == 2 &&
+      segments.first == 'my-schedule' &&
+      segments.last.isNotEmpty;
 }
 
 bool _isEmployeeManagementPath(String location) {
@@ -361,7 +380,21 @@ GoRouter createAppRouter(
     GoRoute(
       path: AppRoutes.schedule,
       name: 'schedule',
-      builder: (context, state) => const SchedulePage(),
+      builder: (context, state) => context.read<AuthBloc>().state.isOwner
+          ? const SchedulePage()
+          : const EmployeeMySchedulePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.attendance,
+      name: 'attendance',
+      builder: (context, state) => const AttendancePlaceholderPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.myScheduleDetail,
+      name: 'my-schedule-detail',
+      builder: (context, state) => EmployeeScheduleDetailPage(
+        assignmentId: state.pathParameters['assignmentId']!,
+      ),
     ),
     GoRoute(
       path: AppRoutes.scheduleCreate,

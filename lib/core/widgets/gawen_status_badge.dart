@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'gawen_badge.dart';
 
 enum GawenStatus { pending, active, approved, rejected, inactive }
 
@@ -46,32 +47,12 @@ class GawenStatusBadge extends StatelessWidget {
       ),
     };
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: GawenSpacing.md,
-        vertical: GawenSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(GawenRadius.pill),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 14, color: foreground),
-            const SizedBox(width: GawenSpacing.xs),
-          ],
-          Text(
-            label ?? defaultLabel,
-            style: TextStyle(
-              color: foreground,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
+    return GawenBadge(
+      label: label ?? defaultLabel,
+      color: foreground,
+      backgroundColor: background,
+      icon: icon,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     );
   }
 }
