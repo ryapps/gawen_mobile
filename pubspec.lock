@@ -525,14 +525,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
-  month_picker_dialog:
-    dependency: "direct main"
-    description:
-      name: month_picker_dialog
-      sha256: acb19b732b14ac3b757faa7f4091001819b672816bc5f89af5d932e8b60e7db1
-      url: "https://pub.dev"
-    source: hosted
-    version: "6.7.3"
   nested:
     dependency: transitive
     description:
@@ -706,6 +698,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  syncfusion_flutter_core:
+    dependency: transitive
+    description:
+      name: syncfusion_flutter_core
+      sha256: "7f56deff02d596bbc83b35eb113052b4482934e8631202e98cac0354e4244e7d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "35.2.13"
+  syncfusion_flutter_datepicker:
+    dependency: "direct main"
+    description:
+      name: syncfusion_flutter_datepicker
+      sha256: c1016d5d58a0835f09322bad87410ad60759b9cb0a5c4b1032edd884c0212798
+      url: "https://pub.dev"
+    source: hosted
+    version: "35.2.13"
   term_glyph:
     dependency: transitive
     description:
